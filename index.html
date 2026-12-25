@@ -1,0 +1,1351 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>一条消息的十二小时 · 多智能体传播沙盘</title>
+<!--
+  改这里：作者信息（会印在分享卡和作品署名处）
+-->
+<script>
+  window.META = {
+    title: '一条消息的十二小时',
+    subtitle: '多智能体传播沙盘',
+    author: '',            // 填你的名字
+    college: '设计学院',
+    event: '华南理工大学 2026 年大学生网络文化节 · 数智新技艺'
+  };
+</script>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%}
+  body{
+    background:#080B12;color:#E9EEF8;
+    font-family:"PingFang SC","Hiragino Sans GB","Microsoft YaHei",system-ui,sans-serif;
+    -webkit-font-smoothing:antialiased;overflow:hidden;
+  }
+  #app{position:fixed;inset:0;overflow:hidden}
+  .act{position:absolute;inset:0}
+  .hidden{display:none!important}
+  .kicker{
+    font-size:12px;letter-spacing:.22em;color:#F6C768;
+    text-transform:uppercase;margin-bottom:18px;
+  }
+
+  /* ---------- 开场 ---------- */
+  #act-intro{
+    display:flex;align-items:center;justify-content:center;padding:32px;
+    background:
+      radial-gradient(1100px 700px at 18% -10%,rgba(255,90,71,.16),transparent 62%),
+      radial-gradient(900px 620px at 84% 108%,rgba(78,210,240,.13),transparent 60%),
+      #080B12;
+    overflow-y:auto;
+  }
+  .intro-card{
+    width:min(760px,100%);padding:52px 54px 44px;
+    border:1px solid rgba(255,255,255,.09);border-radius:22px;
+    background:linear-gradient(180deg,rgba(20,26,38,.92),rgba(12,16,24,.92));
+    box-shadow:0 40px 120px rgba(0,0,0,.55);
+  }
+  h1{
+    font-family:"Songti SC","Noto Serif SC",serif;
+    font-size:52px;line-height:1.14;font-weight:600;letter-spacing:.02em;
+  }
+  .lede{margin-top:20px;color:#9AA7BF;font-size:15px;line-height:1.9}
+  .field{display:block;margin-top:26px}
+  .label{
+    display:block;font-size:12px;color:#7C8AA5;letter-spacing:.1em;margin-bottom:10px;
+  }
+  .label b{color:#F6C768;font-weight:500}
+  textarea,input[type=text]{
+    width:100%;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.1);
+    border-radius:12px;color:#E9EEF8;padding:14px 16px;font-size:14px;line-height:1.7;
+    font-family:inherit;resize:vertical;outline:none;transition:border-color .18s;
+  }
+  textarea:focus{border-color:rgba(246,199,104,.55)}
+  .row{display:flex;gap:26px;flex-wrap:wrap}
+  .row>.field{flex:1;min-width:230px}
+  .seg{display:flex;gap:8px;flex-wrap:wrap}
+  .seg button{
+    background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.1);
+    color:#9AA7BF;padding:9px 16px;border-radius:999px;font-size:13px;cursor:pointer;
+    font-family:inherit;transition:.16s;
+  }
+  .seg button:hover{color:#E9EEF8;border-color:rgba(255,255,255,.24)}
+  .seg button.on{
+    background:rgba(246,199,104,.14);border-color:rgba(246,199,104,.6);color:#F6C768;
+  }
+  .primary{
+    margin-top:34px;width:100%;padding:17px;border-radius:13px;border:none;cursor:pointer;
+    background:linear-gradient(100deg,#F6C768,#FF8A5B);color:#1A1206;
+    font-size:15px;font-weight:600;letter-spacing:.06em;font-family:inherit;
+    transition:transform .14s,box-shadow .18s;
+  }
+  .primary:hover{transform:translateY(-1px);box-shadow:0 16px 40px rgba(246,199,104,.22)}
+  .footnote{margin-top:18px;font-size:11.5px;color:#5B6883;letter-spacing:.05em;text-align:center}
+
+  /* ---------- 沙盘 ---------- */
+  #act-sandbox{
+    background:
+      radial-gradient(900px 620px at 22% 16%,rgba(255,90,71,.075),transparent 62%),
+      radial-gradient(900px 620px at 80% 84%,rgba(78,210,240,.065),transparent 62%),
+      #080B12;
+  }
+  #net{position:absolute;inset:0;display:block}
+  .hud-top{
+    position:absolute;top:0;left:0;right:0;display:flex;justify-content:space-between;
+    align-items:flex-start;padding:22px 26px;pointer-events:none;
+  }
+  .clock span{
+    display:block;font-family:"Songti SC",serif;font-size:30px;letter-spacing:.04em;
+  }
+  .clock small{color:#7C8AA5;font-size:12px;letter-spacing:.08em}
+  .controls{display:flex;gap:8px;pointer-events:auto}
+  .controls button{
+    background:rgba(16,22,33,.78);border:1px solid rgba(255,255,255,.1);color:#9AA7BF;
+    padding:8px 15px;border-radius:9px;font-size:12.5px;cursor:pointer;font-family:inherit;
+    backdrop-filter:blur(8px);
+  }
+  .controls button:hover{color:#E9EEF8;border-color:rgba(255,255,255,.26)}
+  .metrics{
+    position:absolute;top:92px;right:26px;width:250px;padding:20px 20px 16px;
+    background:rgba(14,19,29,.82);border:1px solid rgba(255,255,255,.08);
+    border-radius:16px;backdrop-filter:blur(14px);
+  }
+  .metric{display:flex;justify-content:space-between;align-items:baseline;padding:7px 0}
+  .metric span{font-size:12px;color:#7C8AA5;letter-spacing:.06em}
+  .metric b{font-size:22px;font-weight:500;font-variant-numeric:tabular-nums}
+  #curve{width:100%;height:76px;margin-top:10px;display:block}
+  .legend{margin-top:10px;font-size:10.5px;color:#5B6883;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+  .dot{width:7px;height:7px;border-radius:50%;display:inline-block}
+  .dot.rumor{background:#FF5A47;box-shadow:0 0 8px rgba(255,90,71,.8)}
+  .dot.cold{background:#A83E34}
+  .dot.aware{background:#4B5670}
+  .dot.immune{background:#4ED2F0;box-shadow:0 0 8px rgba(78,210,240,.8)}
+
+  .dock{
+    position:absolute;left:0;right:0;bottom:0;padding:18px 26px 24px;
+    background:linear-gradient(180deg,transparent,rgba(8,11,18,.94) 46%);
+    display:flex;flex-direction:column;gap:14px;
+  }
+  .timeline{display:flex;align-items:center;gap:14px}
+  .timeline .bar{
+    flex:1;height:4px;border-radius:99px;background:rgba(255,255,255,.1);
+    cursor:pointer;position:relative;
+  }
+  .timeline .bar:hover{height:6px}
+  #progress{
+    position:absolute;left:0;top:0;bottom:0;border-radius:99px;
+    background:linear-gradient(90deg,#F6C768,#FF5A47);width:0;
+  }
+  #tLabel{font-size:11.5px;color:#7C8AA5;letter-spacing:.08em;font-variant-numeric:tabular-nums}
+  .acts{display:flex;gap:10px;flex-wrap:wrap}
+  .acts button{
+    background:rgba(78,210,240,.08);border:1px solid rgba(78,210,240,.28);color:#8EE6F8;
+    padding:10px 18px;border-radius:10px;font-size:13px;cursor:pointer;font-family:inherit;
+    transition:.16s;
+  }
+  .acts button:hover:not(:disabled){background:rgba(78,210,240,.16);color:#CFF6FF}
+  .acts button:disabled{opacity:.34;cursor:default}
+  .hint{font-size:11.5px;color:#4E5A73;letter-spacing:.04em;align-self:center;margin-left:4px}
+  .tip{
+    position:absolute;max-width:280px;padding:13px 15px;border-radius:12px;
+    background:rgba(10,14,22,.96);border:1px solid rgba(255,255,255,.12);
+    font-size:12.5px;line-height:1.7;pointer-events:none;z-index:9;
+    box-shadow:0 20px 50px rgba(0,0,0,.6);
+  }
+  .tip b{display:block;color:#F6C768;font-size:11.5px;letter-spacing:.08em;margin-bottom:6px;font-weight:500}
+  .tip .q{color:#E9EEF8}
+  .tip .m{color:#5B6883;font-size:11px;margin-top:7px}
+
+  /* ---------- 病历卡 ---------- */
+  #act-report{
+    display:flex;align-items:flex-start;justify-content:center;padding:56px 40px;
+    background:radial-gradient(1000px 700px at 50% 0%,rgba(78,210,240,.09),transparent 60%),#080B12;
+    overflow-y:auto;
+  }
+  .report{display:flex;gap:44px;width:min(1180px,100%);align-items:flex-start;flex-wrap:wrap}
+  .report-left{flex:1;min-width:340px;padding-top:12px}
+  h2{
+    font-family:"Songti SC","Noto Serif SC",serif;font-size:38px;font-weight:600;
+    line-height:1.3;letter-spacing:.01em;margin-bottom:26px;
+  }
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:1px;background:rgba(255,255,255,.08);
+    border:1px solid rgba(255,255,255,.08);border-radius:14px;overflow:hidden}
+  .grid>div{background:#0C1119;padding:16px 18px}
+  .grid span{display:block;font-size:11.5px;color:#7C8AA5;letter-spacing:.08em}
+  .grid b{font-size:26px;font-weight:500;font-variant-numeric:tabular-nums}
+  .bars{margin-top:26px;display:flex;flex-direction:column;gap:12px}
+  .bar-row{display:flex;align-items:center;gap:14px;font-size:12.5px}
+  .bar-row>span{width:76px;color:#7C8AA5;flex:none}
+  .track{flex:1;height:9px;border-radius:99px;background:rgba(255,255,255,.07);overflow:hidden}
+  .track i{display:block;height:100%;width:0;border-radius:99px;background:#3C4560;transition:width .8s ease}
+  .track i.mine{background:linear-gradient(90deg,#F6C768,#FF8A5B)}
+  .bar-row em{width:34px;text-align:right;font-style:normal;color:#E9EEF8;font-variant-numeric:tabular-nums}
+  .advice{margin-top:28px;list-style:none;display:flex;flex-direction:column;gap:13px}
+  .advice li{
+    font-size:13.5px;line-height:1.85;color:#9AA7BF;padding-left:18px;position:relative;
+  }
+  .advice li::before{
+    content:"";position:absolute;left:0;top:9px;width:6px;height:6px;border-radius:50%;
+    background:#F6C768;
+  }
+  .report-actions{display:flex;gap:12px;margin-top:32px}
+  .report-actions .primary{margin-top:0;width:auto;padding:14px 28px}
+  .ghost{
+    padding:14px 26px;border-radius:13px;border:1px solid rgba(255,255,255,.14);
+    background:transparent;color:#9AA7BF;font-size:14px;cursor:pointer;font-family:inherit;
+  }
+  .ghost:hover{color:#E9EEF8;border-color:rgba(255,255,255,.3)}
+  .report-right{flex:0 0 380px;max-width:100%}
+  #cardWrap canvas{
+    width:100%;border-radius:16px;display:block;border:1px solid rgba(255,255,255,.1);
+    box-shadow:0 40px 100px rgba(0,0,0,.5);
+  }
+  @media (max-width:900px){
+    .intro-card{padding:34px 26px 30px}
+    h1{font-size:36px}
+    .metrics{display:none}
+    .report-right{flex:1 1 100%}
+  }
+</style>
+</head>
+<body>
+<div id="app">
+
+  <!-- ========== 第一幕：写消息 ========== -->
+  <section id="act-intro" class="act">
+    <div class="intro-card">
+      <p class="kicker" id="introKicker">数智新技艺 · 智能体应用</p>
+      <h1>一条消息的<br>十二小时</h1>
+      <p class="lede">写一条消息，扔进一所学校。接下来十二小时，它会经过六百个人。<br>你也可以中途说一句，然后看看数字差多少。</p>
+
+      <label class="field">
+        <span class="label">你要发的消息</span>
+        <textarea id="msgInput" rows="3">听说下周有几天改成线上上课，教务处好像发通知了，订了车票的留意一下！</textarea>
+      </label>
+
+      <div class="row">
+        <div class="field">
+          <span class="label">发布在哪里</span>
+          <div class="seg" id="sceneSeg">
+            <button data-v="class" class="on">班群</button>
+            <button data-v="club">社团群</button>
+            <button data-v="wall">表白墙</button>
+            <button data-v="moments">朋友圈</button>
+          </div>
+        </div>
+        <div class="field">
+          <span class="label">你是谁</span>
+          <div class="seg" id="roleSeg">
+            <button data-v="peer" class="on">普通同学</button>
+            <button data-v="rep">班委</button>
+            <button data-v="lead">社团负责人</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="field">
+        <span class="label">这条消息有多急 <b id="emoLabel">已自动判断</b></span>
+        <div class="seg" id="emoSeg">
+          <button data-v="0.25">平静</button>
+          <button data-v="0.55" class="on">紧张</button>
+          <button data-v="0.85">炸锅</button>
+        </div>
+      </div>
+
+      <button id="startBtn" class="primary">放进这所学校</button>
+      <p class="footnote">六百个节点各自做判断，没有调用大模型。同样的输入，每次跑出来都一样。</p>
+    </div>
+  </section>
+
+  <!-- ========== 第二幕：沙盘 ========== -->
+  <section id="act-sandbox" class="act hidden">
+    <canvas id="net"></canvas>
+    <div class="hud-top">
+      <div class="clock">
+        <span id="clockT">T + 0.0h</span>
+        <small id="clockSub">600 人 · 0 人已触达</small>
+      </div>
+      <div class="controls">
+        <button id="pauseBtn">暂停</button>
+        <button id="speedBtn">2×</button>
+        <button id="resetBtn">重来</button>
+      </div>
+    </div>
+
+    <aside class="metrics">
+      <div class="metric"><span>看到了</span><b id="mReach">0</b></div>
+      <div class="metric"><span>转发了</span><b id="mShare">0</b></div>
+      <div class="metric"><span>同时在转</span><b id="mPeak">0</b></div>
+      <div class="metric"><span>传了几圈</span><b id="mRing">0</b></div>
+      <canvas id="curve" width="240" height="76"></canvas>
+      <div class="legend">
+        <i class="dot rumor"></i>转发中　<i class="dot cold"></i>转过　<i class="dot aware"></i>已看到　<i class="dot immune"></i>已澄清
+      </div>
+    </aside>
+
+    <div class="dock">
+      <div class="timeline">
+        <div class="bar" id="tlBar"><div id="progress"></div></div>
+        <span id="tLabel">0 / 12 小时</span>
+      </div>
+      <div class="acts">
+        <button data-iv="class">发澄清给本班</button>
+        <button data-iv="hubs">单独找几个关键的人</button>
+        <button data-iv="public">公开发一条</button>
+        <span class="hint">澄清点得越早，后面那条曲线塌得越低。点任意节点，看它当时怎么想的。</span>
+      </div>
+    </div>
+
+    <div id="tip" class="tip hidden"></div>
+  </section>
+
+  <!-- ========== 第三幕：病历卡 ========== -->
+  <section id="act-report" class="act hidden">
+    <div class="report">
+      <div class="report-left">
+        <p class="kicker">传播病历卡</p>
+        <h2 id="rpTitle">这条消息，走了多远</h2>
+        <div class="grid">
+          <div><span>看到了</span><b id="rpReach">0</b></div>
+          <div><span>转发了</span><b id="rpShare">0</b></div>
+          <div><span>同时在转</span><b id="rpPeak">0</b></div>
+          <div><span>传了几圈</span><b id="rpRing">0</b></div>
+        </div>
+        <div class="bars">
+          <div class="bar-row"><span>如果不管它</span><div class="track"><i id="barBase"></i></div><em id="vBase">0</em></div>
+          <div class="bar-row"><span id="labMine">你澄清之后</span><div class="track"><i id="barMine" class="mine"></i></div><em id="vMine">0</em></div>
+        </div>
+        <ul class="advice" id="rpAdvice"></ul>
+        <div class="report-actions">
+          <button id="saveCardBtn" class="primary">保存这张卡</button>
+          <button id="againBtn" class="ghost">换一条消息再来</button>
+        </div>
+      </div>
+      <div class="report-right"><div id="cardWrap"></div></div>
+    </div>
+  </section>
+
+</div>
+
+<script>
+/* =========================================================
+   一条消息的十二小时｜多智能体传播沙盘
+   纯前端 / 零依赖 / 不使用任何大模型
+   每个节点是一个有状态、会感知邻居、会做判断的智能体
+   ========================================================= */
+
+/* ---------- 配置 ---------- */
+const CFG = {
+  N: 600,              // 节点数
+  CLASSES: 18,         // 班级数
+  CLUBS: 6,            // 社团数
+  CLUB_RATIO: 0.34,    // 参与社团的人占比
+  TICKS: 240,          // 总步数
+  TICK_MS: 250,        // 每步真实毫秒（240×250ms = 60 秒）
+  HOURS: 12,           // 仿真覆盖的小时数
+  EXPOSURE: 0.14,      // 每一步，邻居刷到这条消息的概率
+  MAX_ATTEMPTS: 7,     // 一个人最多被"劝"几次（之后就不再看这条了）
+  SEED: 20270223
+};
+
+/* ---------- 六种人格 ---------- */
+const PERSONAS = [
+  { k:'steady',  name:'班委 · 稳妥型', tau:0.86, emo:0.24, ident:0.82, conf:0.50, cool:22, w:0.16 },
+  { k:'anxious', name:'新生 · 焦虑型', tau:0.80, emo:0.88, ident:0.46, conf:0.76, cool:18, w:0.22 },
+  { k:'social',  name:'社团 · 活跃型', tau:0.60, emo:0.62, ident:0.86, conf:0.56, cool:26, w:0.18 },
+  { k:'skeptic', name:'学长 · 怀疑型', tau:0.34, emo:0.20, ident:0.22, conf:0.20, cool:20, w:0.18 },
+  { k:'busy',    name:'备考 · 低带宽', tau:0.66, emo:0.34, ident:0.16, conf:0.72, cool:16, w:0.16 },
+  { k:'hub',     name:'意见领袖',      tau:0.30, emo:0.46, ident:0.56, conf:0.26, cool:40, w:0.10 }
+];
+
+/* ---------- 短语库：转发理由 ---------- */
+const PHRASES = {
+  steady: {
+    trust:      ['是班委转的，应该靠谱。','发消息的人在群里一直挺可靠。'],
+    emotion:    ['说得这么严重，万一是真的呢。','这语气，我第一反应是宁可信其有。'],
+    identity:   ['这事直接关系到我们班的安排。','我们班的事，我总得表个态。'],
+    conformity: ['班里已经转了一圈，我不转反而奇怪。','大家都转了，我不想被落下。']
+  },
+  anxious: {
+    trust:      ['不太确定，但先信一半。','看着像真的，我不敢赌。'],
+    emotion:    ['心一下提起来了，手比脑子快。','越看越慌，先转出去再说。'],
+    identity:   ['这不就是我们这届的事吗。','跟自己有关，我不能装没看见。'],
+    conformity: ['群里刷屏了，我不转像什么都不知道。','所有人都在转，我怕自己是最后一个知道的。']
+  },
+  social: {
+    trust:      ['社团里传出来的，应该有点来头。','发的人是熟人，先信了。'],
+    emotion:    ['这么劲爆，不发出去憋得慌。','情绪上来了，转发比思考快一步。'],
+    identity:   ['这事儿跟我们社团直接相关。','我们社团的人都该知道。'],
+    conformity: ['社团群都在讨论，我也跟一句。','不参与就掉队了。']
+  },
+  skeptic: {
+    trust:      ['没写来源，先放着。','这种口气见多了，八成是编的。'],
+    emotion:    ['越激动越可疑。','情绪这么满，事实大概很空。'],
+    identity:   ['跟我关系不大。','这种事轮不到我操心。'],
+    conformity: ['别人转是别人的事。','转的人多不代表对。']
+  },
+  busy: {
+    trust:      ['没空查，看着像通知就信了。','扫了一眼，没细想。'],
+    emotion:    ['这么多感叹号，应该挺严重。','被吓了一下，顺手就转了。'],
+    identity:   ['跟我的课表有关，得留意。','要影响考试安排就麻烦了。'],
+    conformity: ['大家都在转，应该没错。','没时间判断，跟着大流走。']
+  },
+  hub: {
+    trust:      ['我自己核实了一半，剩下一半赌一把。','来源不清，但我愿意先抛出去。'],
+    emotion:    ['这话题有热度，值得发。','情绪价值够，转出去有人接。'],
+    identity:   ['跟我关注的领域对上了。','这事我说句话有分量。'],
+    conformity: ['已经成话题了，我不参与就缺席。','热度到了，跟进一下。']
+  }
+};
+
+/* ---------- 工具 ---------- */
+const $  = s => document.querySelector(s);
+const $$ = s => Array.from(document.querySelectorAll(s));
+const clamp = (v,a,b) => Math.max(a, Math.min(b, v));
+const sigmoid = x => 1 / (1 + Math.exp(-x));
+
+function mulberry32(a){
+  return function(){
+    a |= 0; a = a + 0x6D2B79F5 | 0;
+    let t = Math.imul(a ^ a >>> 15, 1 | a);
+    t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t;
+    return ((t ^ t >>> 14) >>> 0) / 4294967296;
+  };
+}
+function shuffleIn(arr, rnd){
+  for(let i=arr.length-1;i>0;i--){
+    const j = Math.floor(rnd()*(i+1));
+    [arr[i],arr[j]] = [arr[j],arr[i]];
+  }
+  return arr;
+}
+function pickRandom(n, k, rnd){
+  const a = Array.from({length:n},(_,i)=>i);
+  shuffleIn(a, rnd);
+  return a.slice(0, k);
+}
+
+/* ---------- 网络 ---------- */
+let nodes = [];
+let adjSet = [], adj = [], deg = [];
+let edges = [];               // {a,b,kind}  kind: 0 班级 1 社团 2 弱关系
+let classMembers = [], clubMembers = [];
+let endPoints = [];           // 画线用的扁平数组
+let distFromSeeds = new Int16Array(CFG.N).fill(-1);
+
+function buildNetwork(){
+  const rnd = mulberry32(CFG.SEED);
+
+  // 班级
+  classMembers = Array.from({length:CFG.CLASSES},()=>[]);
+  const per = Math.floor(CFG.N / CFG.CLASSES);
+  const personaPool = [];
+  PERSONAS.forEach(p=>{
+    const cnt = Math.round(p.w * CFG.N);
+    for(let i=0;i<cnt;i++) personaPool.push(p);
+  });
+  while(personaPool.length < CFG.N) personaPool.push(PERSONAS[1]);
+  personaPool.length = CFG.N;
+  shuffleIn(personaPool, rnd);
+
+  nodes = [];
+  for(let i=0;i<CFG.N;i++){
+    const cls = Math.min(CFG.CLASSES-1, Math.floor(i/per));
+    const p = personaPool[i];
+    // 个体在人格中心值附近抖动，保证既像画像又各不相同
+    nodes.push({
+      id:i, cls, clubs:[], x:0, y:0, rel:0.15,
+      persona:p,
+      tau:   clamp(p.tau   + (rnd()-0.5)*0.20, 0.05, 0.95),
+      emo:   clamp(p.emo   + (rnd()-0.5)*0.22, 0.05, 0.95),
+      ident: clamp(p.ident + (rnd()-0.5)*0.24, 0.05, 0.95),
+      conf:  clamp(p.conf  + (rnd()-0.5)*0.22, 0.05, 0.95),
+      cool:  Math.round(p.cool + (rnd()-0.5)*10)
+    });
+    classMembers[cls].push(i);
+  }
+
+  // 社团
+  clubMembers = Array.from({length:CFG.CLUBS},()=>[]);
+  const totalClub = Math.round(CFG.N * CFG.CLUB_RATIO);
+  pickRandom(CFG.N, totalClub, rnd).forEach((id,i)=>{
+    const c = i % CFG.CLUBS;
+    clubMembers[c].push(id);
+    nodes[id].clubs.push(c);
+  });
+
+  // 连边
+  adjSet = Array.from({length:CFG.N},()=>new Set());
+  const link = (a,b)=>{
+    if(a===b) return;
+    adjSet[a].add(b); adjSet[b].add(a);
+  };
+  classMembers.forEach(mem=>{
+    mem.forEach((id,k)=>link(id, mem[(k+1)%mem.length]));          // 班内小圈
+    mem.forEach(id=>{
+      for(let j=0;j<3;j++) link(id, mem[Math.floor(rnd()*mem.length)]); // 班内熟人
+    });
+  });
+  clubMembers.forEach(mem=>{
+    mem.forEach(id=>{
+      for(let j=0;j<4;j++) link(id, mem[Math.floor(rnd()*mem.length)]); // 社团跨班
+    });
+  });
+  for(let i=0;i<70;i++) link(Math.floor(rnd()*CFG.N), Math.floor(rnd()*CFG.N)); // 弱关系
+
+  adj = adjSet.map(s=>Array.from(s));
+  deg = adj.map(a=>a.length);
+
+  edges = [];
+  for(let a=0;a<CFG.N;a++){
+    for(const b of adj[a]){
+      if(b<=a) continue;
+      let kind = 2;
+      if(nodes[a].cls === nodes[b].cls) kind = 0;
+      else if(nodes[a].clubs.some(c=>nodes[b].clubs.includes(c))) kind = 1;
+      edges.push({a,b,kind});
+    }
+  }
+}
+
+/* ---------- 布局：18 个班级围成一圈，社团连线穿过中间 ---------- */
+function layout(w,h){
+  const cx = w/2, cy = h/2;
+  const R = Math.min(w,h) * 0.395;
+  classMembers.forEach((mem, ci)=>{
+    const ang = ci / CFG.CLASSES * Math.PI*2 - Math.PI/2;
+    const rr = R * (0.82 + 0.18 * (((ci*37)%11)/11));
+    const gx = cx + Math.cos(ang) * rr * 1.06;
+    const gy = cy + Math.sin(ang) * rr * 0.90;
+    const rad = clamp(Math.sqrt(mem.length) * 7.4, 17, 33);
+    mem.forEach((id,k)=>{
+      const a = k * 2.399963;
+      const d = rad * Math.sqrt((k + 0.6) / mem.length);
+      nodes[id].x = gx + Math.cos(a) * d;
+      nodes[id].y = gy + Math.sin(a) * d;
+    });
+  });
+}
+
+function computeDistances(seeds){
+  distFromSeeds = new Int16Array(CFG.N).fill(-1);
+  const q = [];
+  seeds.forEach(s=>{ distFromSeeds[s] = 0; q.push(s); });
+  for(let head=0; head<q.length; head++){
+    const cur = q[head];
+    for(const n of adj[cur]){
+      if(distFromSeeds[n] === -1){
+        distFromSeeds[n] = distFromSeeds[cur] + 1;
+        q.push(n);
+      }
+    }
+  }
+}
+
+/* ---------- 运行参数 ---------- */
+let runParams = null;
+
+function makeParams(scene, role, emotion){
+  const rnd = mulberry32(CFG.SEED ^ 0x51ed);
+  const p = { scene, role, emotion, srcTrust:0.5, authority:0.55, seeds:[], homeClass:-1, homeClub:-1 };
+
+  nodes.forEach(n=>{ n.rel = 0.15; });
+
+  if(scene === 'class'){
+    p.homeClass = Math.floor(rnd()*CFG.CLASSES);
+    const mem = classMembers[p.homeClass];
+    mem.forEach(id=>{ nodes[id].rel = 0.92; });
+    p.seeds = mem.slice();
+    p.srcTrust = role==='rep' ? 0.80 : role==='lead' ? 0.62 : 0.55;
+    p.authority = role==='rep' ? 0.84 : role==='lead' ? 0.70 : 0.55;
+  } else if(scene === 'club'){
+    p.homeClub = Math.floor(rnd()*CFG.CLUBS);
+    const mem = clubMembers[p.homeClub];
+    mem.forEach(id=>{ nodes[id].rel = 0.90; });
+    p.seeds = mem.slice();
+    p.srcTrust = role==='lead' ? 0.78 : role==='rep' ? 0.60 : 0.50;
+    p.authority = role==='lead' ? 0.80 : role==='rep' ? 0.66 : 0.52;
+  } else if(scene === 'wall'){
+    p.seeds = pickRandom(CFG.N, 72, rnd);
+    p.seeds.forEach(id=>{ nodes[id].rel = 0.45; });
+    p.srcTrust = role==='rep' ? 0.43 : role==='lead' ? 0.41 : 0.38;
+    p.authority = role==='rep' ? 0.62 : role==='lead' ? 0.58 : 0.50;
+  } else {
+    p.seeds = pickRandom(CFG.N, 46, rnd);
+    p.seeds.forEach(id=>{ nodes[id].rel = 0.50; });
+    p.srcTrust = role==='rep' ? 0.58 : role==='lead' ? 0.56 : 0.52;
+    p.authority = role==='rep' ? 0.66 : role==='lead' ? 0.62 : 0.54;
+  }
+
+  // 弱化“公开发”的权威
+  if(scene === 'wall') p.authority *= 0.92;
+
+  computeDistances(p.seeds);
+  return p;
+}
+
+/* ---------- 仿真 ---------- */
+function newSim(){
+  // 消息的起点：取这批人里连接最多的那个（现实里能传开的消息，多半出自社交位置靠前的人）
+  let source = runParams.seeds[0];
+  for(const id of runParams.seeds) if(deg[id] > deg[source]) source = id;
+
+  const s = {
+    tick: 0,
+    rng: mulberry32(CFG.SEED ^ 0x9e3779b9),      // 只给扩散用
+    rngIv: mulberry32(CFG.SEED ^ 0x2545f491),    // 只给干预用（避免扰动扩散随机流）
+    state: new Uint8Array(CFG.N),
+    attempts: new Uint8Array(CFG.N),
+    told: new Uint8Array(CFG.N),                 // 已经被辟谣告知过（看到也不会转）
+    sharedAt: new Int16Array(CFG.N).fill(-1),
+    coolAt: new Int16Array(CFG.N).fill(-1),
+    reason: new Array(CFG.N).fill(''),
+    shares: 0,
+    peak: 0,
+    peakTick: 0,
+    ring: 0,
+    history: new Float64Array(CFG.TICKS + 1),
+    interventions: [],
+    source,
+    ended: false
+  };
+  s.state[s.source] = 2;
+  s.sharedAt[s.source] = 0;
+  s.coolAt[s.source] = nodes[s.source].cool;
+  s.shares = 1;
+  s.reason[s.source] = '这条消息是我发出去的。';
+  runParams.seeds.forEach(id=>{ if(s.state[id] === 0) s.state[id] = 1; });
+  s.history[0] = 1;
+  return s;
+}
+
+function neighborShareRatio(sim, i){
+  const nb = adj[i];
+  if(!nb.length) return 0;
+  let c = 0;
+  for(const n of nb) if(sim.state[n] === 2) c++;
+  return c / nb.length;
+}
+
+function driverOf(nd, conf, p){
+  const terms = {
+    trust:      0.30 * nd.tau * p.srcTrust,
+    emotion:    0.25 * nd.emo * p.emotion,
+    identity:   0.25 * nd.ident * nd.rel,
+    conformity: 0.20 * nd.conf * conf
+  };
+  let best = 'trust', bv = -1;
+  for(const k in terms){ if(terms[k] > bv){ bv = terms[k]; best = k; } }
+  return best;
+}
+
+function phraseFor(nd, driver, sim){
+  const bank = (PHRASES[nd.persona.k] && PHRASES[nd.persona.k][driver]) || PHRASES.steady.trust;
+  const idx = Math.abs(nd.id * 31 + sim.tick * 7 + driver.length) % bank.length;
+  return bank[idx];
+}
+
+function tryShare(sim, i){
+  const nd = nodes[i];
+  const conf = neighborShareRatio(sim, i);
+  const p = runParams;
+  const driver = driverOf(nd, conf, p);
+  const terms =
+    0.30 * nd.tau  * p.srcTrust +
+    0.25 * nd.emo  * p.emotion +
+    0.25 * nd.ident * nd.rel +
+    0.20 * nd.conf * conf;
+  const prob = sigmoid(9 * (terms - 0.55));
+  if(sim.rng() < prob){
+    sim.state[i] = 2;
+    sim.sharedAt[i] = sim.tick;
+    sim.coolAt[i] = sim.tick + Math.max(6, nd.cool);
+    sim.shares++;
+    sim.reason[i] = phraseFor(nd, driver, sim);
+    addRipple(nodes[i].x, nodes[i].y, 0);
+    if(distFromSeeds[i] > sim.ring) sim.ring = distFromSeeds[i];
+    return true;
+  }
+  return false;
+}
+
+function step(sim){
+  if(sim.ended) return;
+
+  // 到点的干预
+  for(const iv of sim.interventions){
+    if(!iv.done && iv.at === sim.tick) applyIntervention(sim, iv);
+  }
+
+  // 已经转了很久的人会自然冷下来（消息失去新鲜感）
+  for(let i=0;i<CFG.N;i++){
+    if(sim.state[i] === 2 && sim.coolAt[i] >= 0 && sim.tick >= sim.coolAt[i]){
+      sim.state[i] = 4;
+    }
+  }
+
+  // 传播
+  const spreaders = [];
+  for(let i=0;i<CFG.N;i++) if(sim.state[i] === 2) spreaders.push(i);
+
+  for(const s of spreaders){
+    for(const n of adj[s]){
+      if(sim.state[n] >= 2) continue;
+      if(sim.attempts[n] >= CFG.MAX_ATTEMPTS) continue;
+      if(sim.rng() < CFG.EXPOSURE){
+        if(sim.state[n] === 0) sim.state[n] = 1;
+        if(sim.told[n]){ sim.state[n] = 3; continue; }   // 已经被告知过，看到也不转
+        sim.attempts[n]++;
+        tryShare(sim, n);
+      }
+    }
+  }
+
+  // 统计
+  let cur = 0, reach = 0;
+  for(let i=0;i<CFG.N;i++){
+    if(sim.state[i] === 2) cur++;
+    if(sim.state[i] >= 1) reach++;
+  }
+  if(cur > sim.peak){ sim.peak = cur; sim.peakTick = sim.tick; }
+  sim.tick++;
+  sim.history[sim.tick] = cur;
+  if(cur === 0 && sim.tick > 14) sim.ended = true;
+}
+
+function applyIntervention(sim, iv){
+  iv.done = true;
+  let targets = [];
+  if(iv.type === 'class'){
+    targets = (runParams.homeClass >= 0)
+      ? classMembers[runParams.homeClass].slice()
+      : classMembers[0].slice();
+  } else if(iv.type === 'hubs'){
+    const top = Array.from({length:CFG.N},(_,i)=>i)
+      .sort((a,b)=>deg[b]-deg[a]).slice(0, 14);
+    const set = new Set(top);
+    top.forEach(id=>adj[id].forEach(n=>set.add(n)));
+    targets = Array.from(set);
+  } else {
+    targets = pickRandom(CFG.N, Math.round(CFG.N*0.45), sim.rngIv);
+  }
+
+  const auth = runParams.authority * (iv.type === 'public' ? 0.75 : 1);
+  let conv = 0;
+  for(const id of targets){
+    if(sim.state[id] === 3) continue;
+    const nd = nodes[id];
+    let p = sigmoid(5 * (0.60 * nd.tau * auth + 0.40 * (1 - 0.70 * runParams.emotion) - 0.46));
+    if(sim.state[id] === 2) p *= 0.55;   // 已经转出去的人更难回头
+    if(sim.rngIv() < p){
+      if(sim.state[id] === 2){          // 正在传的人：删掉、并公开澄清
+        conv++;
+        sim.state[id] = 3;
+        addRipple(nd.x, nd.y, 1);
+      } else if(sim.state[id] === 1){   // 已经看到还没转的人：当场劝住
+        sim.state[id] = 3;
+      } else {                          // 还没看到的人：记一笔，以后看到也不会转
+        sim.told[id] = 1;
+      }
+    }
+  }
+  iv.converted = conv;
+}
+
+/* ---------- 基线：什么都不做 ---------- */
+function runBaseline(){
+  const keep = runParams;
+  const s = newSim();
+  for(let i=0;i<CFG.TICKS;i++) step(s);
+  runParams = keep;
+  let reach = 0;
+  for(let i=0;i<CFG.N;i++) if(s.state[i] >= 1) reach++;
+  return { reached: reach, shares: s.shares, peak: s.peak, ring: s.ring };
+}
+
+/* ---------- 渲染 ---------- */
+const canvas = $('#net');
+const ctx = canvas.getContext('2d');
+let W = 0, H = 0, DPR = Math.min(2, window.devicePixelRatio || 1);
+let ripples = [];
+let running = false, paused = false, speed = 1, acc = 0, lastTs = 0;
+let sim = null;
+let baseline = null;
+let hoverId = -1;
+
+function glow(rgb, size){
+  const c = document.createElement('canvas');
+  c.width = c.height = size*2;
+  const g = c.getContext('2d');
+  const grd = g.createRadialGradient(size,size,0,size,size,size);
+  grd.addColorStop(0,   'rgba('+rgb+',1)');
+  grd.addColorStop(0.18,'rgba('+rgb+',0.85)');
+  grd.addColorStop(0.45,'rgba('+rgb+',0.28)');
+  grd.addColorStop(1,   'rgba('+rgb+',0)');
+  g.fillStyle = grd;
+  g.beginPath(); g.arc(size,size,size,0,Math.PI*2); g.fill();
+  return c;
+}
+const SPR_RUMOR = glow('255,90,71', 42);
+const SPR_TRUTH = glow('78,210,240', 40);
+
+function addRipple(x,y,kind){
+  ripples.push({ x, y, kind, at: performance.now() });
+  if(ripples.length > 260) ripples.shift();
+}
+
+function resize(){
+  const rect = canvas.parentElement.getBoundingClientRect();
+  W = rect.width; H = rect.height;
+  canvas.width = Math.round(W*DPR);
+  canvas.height = Math.round(H*DPR);
+  canvas.style.width = W+'px';
+  canvas.style.height = H+'px';
+  ctx.setTransform(DPR,0,0,DPR,0,0);
+  layout(W,H);
+}
+window.addEventListener('resize', ()=>{ if(!$('#act-sandbox').classList.contains('hidden')) resize(); });
+
+function drawEdges(){
+  const groups = [
+    { kind:0, color:'rgba(120,140,180,0.055)' },
+    { kind:1, color:'rgba(150,120,220,0.075)' },
+    { kind:2, color:'rgba(120,140,180,0.035)' }
+  ];
+  for(const g of groups){
+    ctx.beginPath();
+    for(const e of edges){
+      if(e.kind !== g.kind) continue;
+      const A = nodes[e.a], B = nodes[e.b];
+      ctx.moveTo(A.x, A.y); ctx.lineTo(B.x, B.y);
+    }
+    ctx.strokeStyle = g.color;
+    ctx.lineWidth = 0.8;
+    ctx.stroke();
+  }
+  // 正在传播的边
+  ctx.beginPath();
+  for(const e of edges){
+    if(sim.state[e.a]===2 && sim.state[e.b]===2){
+      const A = nodes[e.a], B = nodes[e.b];
+      ctx.moveTo(A.x, A.y); ctx.lineTo(B.x, B.y);
+    }
+  }
+  ctx.strokeStyle = 'rgba(255,90,71,0.16)';
+  ctx.lineWidth = 0.9;
+  ctx.stroke();
+}
+
+function drawNodes(){
+  // 已看过
+  ctx.beginPath();
+  for(let i=0;i<CFG.N;i++){
+    if(sim.state[i] !== 1) continue;
+    const n = nodes[i];
+    ctx.moveTo(n.x + 2.1, n.y);
+    ctx.arc(n.x, n.y, 2.1, 0, Math.PI*2);
+  }
+  ctx.fillStyle = 'rgba(96,110,138,0.85)';
+  ctx.fill();
+
+  // 未接触
+  ctx.beginPath();
+  for(let i=0;i<CFG.N;i++){
+    if(sim.state[i] !== 0) continue;
+    const n = nodes[i];
+    ctx.moveTo(n.x + 1.8, n.y);
+    ctx.arc(n.x, n.y, 1.8, 0, Math.PI*2);
+  }
+  ctx.fillStyle = 'rgba(66,78,104,0.7)';
+  ctx.fill();
+
+  // 已澄清
+  for(let i=0;i<CFG.N;i++){
+    if(sim.state[i] !== 3) continue;
+    const n = nodes[i];
+    ctx.drawImage(SPR_TRUTH, n.x-13, n.y-13, 26, 26);
+  }
+  ctx.beginPath();
+  for(let i=0;i<CFG.N;i++){
+    if(sim.state[i] !== 3) continue;
+    const n = nodes[i];
+    ctx.moveTo(n.x + 2.6, n.y);
+    ctx.arc(n.x, n.y, 2.6, 0, Math.PI*2);
+  }
+  ctx.fillStyle = '#BFEFFF';
+  ctx.fill();
+
+  // 转发过、已经冷下来的
+  ctx.beginPath();
+  for(let i=0;i<CFG.N;i++){
+    if(sim.state[i] !== 4) continue;
+    const n = nodes[i];
+    ctx.moveTo(n.x + 2.2, n.y);
+    ctx.arc(n.x, n.y, 2.2, 0, Math.PI*2);
+  }
+  ctx.fillStyle = 'rgba(168,62,52,0.7)';
+  ctx.fill();
+
+  // 转发者
+  for(let i=0;i<CFG.N;i++){
+    if(sim.state[i] !== 2) continue;
+    const n = nodes[i];
+    const age = clamp((sim.tick - sim.sharedAt[i]) / 14, 0, 1);
+    const s = 30 + (1-age) * 26;
+    ctx.globalAlpha = 0.85 - age*0.25;
+    ctx.drawImage(SPR_RUMOR, n.x - s/2, n.y - s/2, s, s);
+  }
+  ctx.globalAlpha = 1;
+  ctx.beginPath();
+  for(let i=0;i<CFG.N;i++){
+    if(sim.state[i] !== 2) continue;
+    const n = nodes[i];
+    ctx.moveTo(n.x + 2.3, n.y);
+    ctx.arc(n.x, n.y, 2.3, 0, Math.PI*2);
+  }
+  ctx.fillStyle = '#FFE9D2';
+  ctx.fill();
+
+  // 涟漪
+  const now = performance.now();
+  ripples = ripples.filter(r => now - r.at < 900);
+  for(const r of ripples){
+    const k = (now - r.at) / 900;
+    ctx.beginPath();
+    ctx.arc(r.x, r.y, 4 + k*26, 0, Math.PI*2);
+    ctx.strokeStyle = r.kind === 1
+      ? 'rgba(78,210,240,'+(0.5*(1-k))+')'
+      : 'rgba(255,90,71,'+(0.42*(1-k))+')';
+    ctx.lineWidth = 1.1;
+    ctx.stroke();
+  }
+
+  // 悬停高亮
+  if(hoverId >= 0){
+    const n = nodes[hoverId];
+    ctx.beginPath();
+    ctx.arc(n.x, n.y, 9, 0, Math.PI*2);
+    ctx.strokeStyle = 'rgba(246,199,104,0.9)';
+    ctx.lineWidth = 1.2;
+    ctx.stroke();
+  }
+}
+
+function drawCurve(){
+  const c = $('#curve');
+  const g = c.getContext('2d');
+  const w = c.width, h = c.height;
+  g.clearRect(0,0,w,h);
+  const maxV = Math.max(1, ...sim.history);
+  g.beginPath();
+  for(let i=0;i<=sim.tick;i++){
+    const x = i / CFG.TICKS * w;
+    const y = h - (sim.history[i] / maxV) * (h - 8) - 4;
+    i ? g.lineTo(x,y) : g.moveTo(x,y);
+  }
+  g.strokeStyle = 'rgba(255,90,71,0.9)';
+  g.lineWidth = 1.6;
+  g.stroke();
+  g.lineTo(sim.tick / CFG.TICKS * w, h);
+  g.lineTo(0, h);
+  g.closePath();
+  g.fillStyle = 'rgba(255,90,71,0.12)';
+  g.fill();
+}
+
+let uiAcc = 0;
+function updateUI(){
+  let reach = 0;
+  for(let i=0;i<CFG.N;i++) if(sim.state[i] >= 1) reach++;
+  $('#mReach').textContent = reach;
+  $('#mShare').textContent = sim.shares;
+  $('#mPeak').textContent = sim.peak;
+  $('#mRing').textContent = sim.ring;
+  const hours = sim.tick / CFG.TICKS * CFG.HOURS;
+  $('#clockT').textContent = 'T + ' + hours.toFixed(1) + 'h';
+  $('#clockSub').textContent = '600 人 · ' + reach + ' 人已触达';
+  $('#progress').style.width = (sim.tick / CFG.TICKS * 100) + '%';
+  $('#tLabel').textContent = hours.toFixed(1) + ' / 12 小时';
+  drawCurve();
+}
+
+function loop(ts){
+  requestAnimationFrame(loop);
+  if(!running || paused || !sim) return;
+  const dt = lastTs ? ts - lastTs : 16;
+  lastTs = ts;
+  acc += dt * speed;
+  while(acc >= CFG.TICK_MS && sim.tick < CFG.TICKS && !sim.ended){
+    step(sim);
+    acc -= CFG.TICK_MS;
+  }
+  if(sim.tick >= CFG.TICKS || sim.ended){ finish(); return; }
+
+  ctx.clearRect(0,0,W,H);
+  drawEdges();
+  drawNodes();
+  updateUI();
+}
+
+/* ---------- 交互 ---------- */
+let scene = 'class', role = 'peer', emotion = 0.55;
+
+function bindSeg(id, cb){
+  const el = $('#'+id);
+  el.addEventListener('click', e=>{
+    const b = e.target.closest('button');
+    if(!b) return;
+    el.querySelectorAll('button').forEach(x=>x.classList.remove('on'));
+    b.classList.add('on');
+    cb(b.dataset.v);
+  });
+}
+
+bindSeg('sceneSeg', v=>{ scene = v; });
+bindSeg('roleSeg',  v=>{ role  = v; });
+bindSeg('emoSeg',   v=>{ emotion = parseFloat(v); emoManual = true; $('#emoLabel').textContent = '手动选择'; });
+
+let emoManual = false;
+const HOT_WORDS = ['紧急','速看','赶紧','停课','取消','封','骗','危险','塌','火灾','通知','全校','最后','必须','别去','快转','扩散'];
+
+function autoEmotion(text){
+  let hits = 0;
+  HOT_WORDS.forEach(w=>{ if(text.includes(w)) hits++; });
+  hits += (text.match(/[！!]/g) || []).length * 0.8;
+  if(hits >= 3.2) return 0.85;
+  if(hits >= 1.2) return 0.55;
+  return 0.25;
+}
+
+$('#msgInput').addEventListener('input', e=>{
+  if(emoManual) return;
+  const v = autoEmotion(e.target.value);
+  emotion = v;
+  $$('#emoSeg button').forEach(b=>{
+    b.classList.toggle('on', parseFloat(b.dataset.v) === v);
+  });
+  $('#emoLabel').textContent = '已自动判断';
+});
+
+// 载入时先按默认文案判断一次情绪强度
+(function(){
+  const v = autoEmotion($('#msgInput').value);
+  emotion = v;
+  $$('#emoSeg button').forEach(b=>{
+    b.classList.toggle('on', parseFloat(b.dataset.v) === v);
+  });
+})();
+
+$('#startBtn').addEventListener('click', ()=>{
+  runParams = makeParams(scene, role, emotion);
+  baseline = runBaseline();
+  sim = newSim();
+
+  $('#act-intro').classList.add('hidden');
+  $('#act-sandbox').classList.remove('hidden');
+  resize();
+  ripples = [];
+  paused = false;
+  running = true;
+  acc = 0; lastTs = 0;
+  $('#pauseBtn').textContent = '暂停';
+  $('#speedBtn').textContent = '2×';
+  speed = 1;
+  $$('.acts button').forEach(b=>{ b.disabled = false; });
+  updateUI();
+});
+
+$('#pauseBtn').addEventListener('click', ()=>{
+  paused = !paused;
+  $('#pauseBtn').textContent = paused ? '继续' : '暂停';
+});
+$('#speedBtn').addEventListener('click', ()=>{
+  speed = speed === 1 ? 2 : 1;
+  $('#speedBtn').textContent = speed === 1 ? '2×' : '1×';
+});
+$('#resetBtn').addEventListener('click', ()=>{
+  sim = newSim();
+  ripples = [];
+  running = true; paused = false; acc = 0; lastTs = 0;
+  $('#pauseBtn').textContent = '暂停';
+  $$('.acts button').forEach(b=>{ b.disabled = false; });
+  updateUI();
+});
+
+$$('.acts button').forEach(btn=>{
+  btn.addEventListener('click', ()=>{
+    if(btn.disabled) return;
+    const iv = { at: sim.tick, type: btn.dataset.iv, done: false };
+    sim.interventions.push(iv);
+    applyIntervention(sim, iv);
+    btn.disabled = true;
+  });
+});
+
+/* 时间轴：点击跳转（从头重放，已做的介入会按原时间点重演） */
+$('#tlBar').addEventListener('click', e=>{
+  if(!sim || running === false) return;
+  const r = e.currentTarget.getBoundingClientRect();
+  const t = Math.round(clamp((e.clientX - r.left) / r.width, 0, 1) * CFG.TICKS);
+  const ivs = sim.interventions.map(iv=>({ at:iv.at, type:iv.type, done:false }));
+  sim = newSim();
+  sim.interventions = ivs;
+  ripples = [];
+  while(sim.tick < t && !sim.ended) step(sim);
+  updateUI();
+});
+
+/* 悬停看理由 */
+$('#net').addEventListener('mousemove', e=>{
+  const r = canvas.getBoundingClientRect();
+  const mx = e.clientX - r.left, my = e.clientY - r.top;
+  let best = -1, bd = 14*14;
+  for(let i=0;i<CFG.N;i++){
+    const n = nodes[i];
+    const d = (n.x-mx)*(n.x-mx) + (n.y-my)*(n.y-my);
+    if(d < bd){ bd = d; best = i; }
+  }
+  hoverId = best;
+  const tip = $('#tip');
+  if(best < 0){
+    tip.classList.add('hidden');
+    return;
+  }
+  const n = nodes[best];
+  const st = sim.state[best];
+  const label = st === 2 ? '转发者'
+    : st === 4 ? '转发过，已经冷了'
+    : st === 3 ? '已澄清'
+    : st === 1 ? '看到了，没转'
+    : '还没看到';
+  const time = sim.sharedAt[best] >= 0
+    ? '第 ' + (sim.sharedAt[best]/CFG.TICKS*CFG.HOURS).toFixed(1) + ' 小时转发'
+    : label;
+  const quote = sim.reason[best] || '（没留下记录）';
+  tip.innerHTML =
+    '<b>' + n.persona.name + ' · ' + label + '</b>' +
+    (st === 2 ? '<div class="q">「' + quote + '」</div>' : '') +
+    '<div class="m">' + time + ' · 熟人里 ' + Math.round(neighborShareRatio(sim,best)*100) + '% 已转</div>';
+  tip.classList.remove('hidden');
+  const tw = 280, th = 100;
+  tip.style.left = clamp(mx + 16, 8, W - tw - 8) + 'px';
+  tip.style.top  = clamp(my + 16, 8, H - th - 8) + 'px';
+});
+$('#net').addEventListener('mouseleave', ()=>{
+  hoverId = -1;
+  $('#tip').classList.add('hidden');
+});
+
+/* ---------- 病历卡 ---------- */
+function finish(){
+  running = false;
+  let reach = 0;
+  for(let i=0;i<CFG.N;i++) if(sim.state[i] >= 1) reach++;
+  const r = {
+    reached: reach,
+    shares: sim.shares,
+    peak: sim.peak,
+    peakHour: sim.peakTick / CFG.TICKS * CFG.HOURS,
+    ring: sim.ring,
+    base: baseline,
+    interventions: sim.interventions.filter(i=>i.done).length,
+    firstIvHour: sim.interventions.length ? sim.interventions[0].at / CFG.TICKS * CFG.HOURS : null
+  };
+  showReport(r);
+}
+
+function showReport(r){
+  $('#act-sandbox').classList.add('hidden');
+  $('#act-report').classList.remove('hidden');
+
+  const pct = Math.round(r.reached / CFG.N * 100);
+  $('#rpTitle').textContent = r.reached < 12
+    ? '这条消息没走出第一圈'
+    : '全校 ' + pct + '% 的人看到了';
+
+  $('#rpReach').textContent = r.reached;
+  $('#rpShare').textContent = r.shares;
+  $('#rpPeak').textContent = r.peak;
+  $('#rpRing').textContent = r.ring;
+
+  const mx = Math.max(r.reached, r.base.reached, 1);
+  requestAnimationFrame(()=>{
+    $('#barBase').style.width = (r.base.reached / mx * 100) + '%';
+    $('#barMine').style.width = (r.reached / mx * 100) + '%';
+  });
+  $('#vBase').textContent = r.base.reached;
+  $('#vMine').textContent = r.reached;
+  $('#labMine').textContent = r.interventions ? '你澄清之后' : '你（没澄清）';
+
+  const adv = [];
+  if(r.interventions === 0){
+    adv.push('十二小时里，这条消息被 ' + pct + '% 的人看到。转得最凶的时候是第 ' + r.peakHour.toFixed(1) + ' 小时。');
+    adv.push('你一次都没澄清。最早转发的那几十个人，基本决定了它最后长什么样。');
+  } else {
+    adv.push('你在第 ' + r.firstIvHour.toFixed(1) + ' 小时澄清了第一次，' +
+      (r.firstIvHour < r.peakHour
+        ? '比转发高峰早了 ' + (r.peakHour - r.firstIvHour).toFixed(1) + ' 小时。'
+        : '比转发高峰晚了 ' + (r.firstIvHour - r.peakHour).toFixed(1) + ' 小时。'));
+    adv.push('完全不管会有 ' + r.base.reached + ' 人看到。你说了那一句之后，停在 ' + r.reached + ' 人。');
+  }
+  adv.push('多数消息停下来，是因为没人再往下接了。下次看到没出处的东西，在群里问一句出处，通常就够用。');
+  $('#rpAdvice').innerHTML = adv.map(t=>'<li>' + t + '</li>').join('');
+
+  drawCard(r);
+}
+
+/* ---------- 分享卡 ---------- */
+function drawCard(r){
+  const Wc = 1080, Hc = 1420;
+  const c = document.createElement('canvas');
+  c.width = Wc; c.height = Hc;
+  const g = c.getContext('2d');
+
+  g.fillStyle = '#080B12'; g.fillRect(0,0,Wc,Hc);
+  let grd = g.createRadialGradient(Wc*0.5, Hc*0.16, 0, Wc*0.5, Hc*0.16, Wc*0.95);
+  grd.addColorStop(0, 'rgba(255,90,71,0.18)');
+  grd.addColorStop(0.45, 'rgba(78,210,240,0.07)');
+  grd.addColorStop(1, 'rgba(8,11,18,0)');
+  g.fillStyle = grd; g.fillRect(0,0,Wc,Hc);
+
+  const F = '"PingFang SC","Hiragino Sans GB",sans-serif';
+  const FS = '"Songti SC","Noto Serif SC",serif';
+  const pad = 88;
+
+  g.fillStyle = '#F6C768';
+  g.font = '500 22px ' + F;
+  g.fillText('传 播 病 历 卡', pad, pad + 4);
+
+  g.fillStyle = '#E9EEF8';
+  g.font = '600 66px ' + FS;
+  g.fillText('一条消息的十二小时', pad, pad + 88);
+
+  g.fillStyle = '#7C8AA5';
+  g.font = '26px ' + F;
+  g.fillText('覆盖 ' + r.reached + ' / 600 人　·　转发 ' + r.shares + ' 次　·　峰值并发 ' + r.peak, pad, pad + 142);
+
+  // 四个数字
+  const stats = [
+    ['看到了', r.reached + ''],
+    ['转发了', r.shares + ''],
+    ['同时在转', r.peak + ''],
+    ['传了几圈', r.ring + '']
+  ];
+  const sy = pad + 210, bw = (Wc - pad*2 - 3*18) / 4, bh = 168;
+  stats.forEach((s,i)=>{
+    const x = pad + i*(bw+18);
+    g.fillStyle = 'rgba(255,255,255,0.035)';
+    g.strokeStyle = 'rgba(255,255,255,0.09)';
+    roundRect(g, x, sy, bw, bh, 18); g.fill(); g.stroke();
+    g.fillStyle = '#7C8AA5'; g.font = '22px ' + F;
+    g.fillText(s[0], x+22, sy+46);
+    g.fillStyle = '#E9EEF8'; g.font = '600 54px ' + FS;
+    g.fillText(s[1], x+22, sy+126);
+  });
+
+  // 对比条
+  const by = sy + bh + 76;
+  const maxV = Math.max(r.reached, r.base.reached, 1);
+  const barW = Wc - pad*2 - 260;
+  const rows = [
+    ['如果不管它', r.base.reached, 'rgba(255,255,255,0.14)'],
+    [r.interventions ? '你澄清之后' : '你（没澄清）', r.reached, '#F6C768']
+  ];
+  rows.forEach((row,i)=>{
+    const y = by + i*76;
+    g.fillStyle = '#7C8AA5'; g.font = '24px ' + F;
+    g.fillText(row[0], pad, y + 30);
+    g.fillStyle = 'rgba(255,255,255,0.06)';
+    roundRect(g, pad+200, y+8, barW, 26, 13); g.fill();
+    g.fillStyle = row[2];
+    roundRect(g, pad+200, y+8, Math.max(6, barW * row[1]/maxV), 26, 13); g.fill();
+    g.fillStyle = '#E9EEF8'; g.font = '600 26px ' + F;
+    g.fillText(row[1] + '', pad+200+barW+22, y+32);
+  });
+
+  // 结论
+  const ty = by + 200;
+  g.fillStyle = 'rgba(255,255,255,0.08)';
+  g.fillRect(pad, ty, Wc-pad*2, 1);
+
+  const pct = Math.round(r.reached / CFG.N * 100);
+  const lines = [];
+  if(r.interventions === 0){
+    lines.push('一次澄清都没有。');
+    lines.push('十二小时里，' + pct + '% 的人看到了它，');
+    lines.push('转得最凶的时候是第 ' + r.peakHour.toFixed(1) + ' 小时。');
+  } else {
+    lines.push('第 ' + r.firstIvHour.toFixed(1) + ' 小时，你澄清了一次。');
+    lines.push('如果不管它，会有 ' + r.base.reached + ' 人看到；');
+    lines.push('最后停在 ' + r.reached + ' 人。');
+  }
+  g.fillStyle = '#C8D3E6'; g.font = '30px ' + FS;
+  lines.forEach((t,i)=> g.fillText(t, pad, ty + 76 + i*52));
+
+  g.fillStyle = '#7C8AA5'; g.font = '24px ' + F;
+  wrapText(g, '一个人转一次不算什么。六百个人各转一次，就是上面这张图。',
+    pad, ty + 262, Wc-pad*2, 40);
+
+  // 页脚
+  g.fillStyle = 'rgba(255,255,255,0.09)';
+  g.fillRect(pad, Hc-170, Wc-pad*2, 1);
+  g.fillStyle = '#5B6883'; g.font = '21px ' + F;
+  g.fillText('《' + window.META.title + '》· ' + window.META.subtitle, pad, Hc-116);
+  g.fillText(window.META.event, pad, Hc-80);
+  if(window.META.author){
+    g.fillStyle = '#7C8AA5';
+    g.textAlign = 'right';
+    g.fillText(window.META.college + '　' + window.META.author, Wc-pad, Hc-80);
+    g.textAlign = 'left';
+  }
+
+  const wrap = $('#cardWrap');
+  wrap.innerHTML = '';
+  wrap.appendChild(c);
+}
+
+function roundRect(g,x,y,w,h,r){
+  g.beginPath();
+  g.moveTo(x+r,y);
+  g.arcTo(x+w,y,x+w,y+h,r);
+  g.arcTo(x+w,y+h,x,y+h,r);
+  g.arcTo(x,y+h,x,y,r);
+  g.arcTo(x,y,x+w,y,r);
+  g.closePath();
+}
+function wrapText(g, text, x, y, maxW, lh){
+  let line = '', yy = y;
+  for(const ch of text){
+    const test = line + ch;
+    if(g.measureText(test).width > maxW && line){
+      g.fillText(line, x, yy);
+      line = ch; yy += lh;
+    } else line = test;
+  }
+  g.fillText(line, x, yy);
+}
+
+$('#saveCardBtn').addEventListener('click', ()=>{
+  const c = $('#cardWrap canvas');
+  if(!c) return;
+  const a = document.createElement('a');
+  a.download = '传播病历卡.png';
+  a.href = c.toDataURL('image/png');
+  a.click();
+});
+
+$('#againBtn').addEventListener('click', ()=>{
+  $('#act-report').classList.add('hidden');
+  $('#act-intro').classList.remove('hidden');
+  $('#cardWrap').innerHTML = '';
+  running = false; sim = null;
+});
+
+/* ---------- 启动 ---------- */
+buildNetwork();
+requestAnimationFrame(loop);
+</script>
+</body>
+</html>
