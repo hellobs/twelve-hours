@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>一条消息的十二小时 · 多智能体传播沙盘</title>
+<title>一条消息的十二小时</title>
 <!--
   改这里：作者信息（会印在分享卡和作品署名处）
 -->
@@ -13,7 +13,7 @@
     subtitle: '多智能体传播沙盘',
     author: '',            // 填你的名字
     college: '设计学院',
-    event: '华南理工大学 2026 年大学生网络文化节 · 数智新技艺'
+    event: '华南理工大学 2026 年大学生网络文化节　数智新技艺'
   };
 </script>
 <style>
@@ -216,7 +216,7 @@
   <!-- ========== 第一幕：写消息 ========== -->
   <section id="act-intro" class="act">
     <div class="intro-card">
-      <p class="kicker" id="introKicker">数智新技艺 · 智能体应用</p>
+      <p class="kicker" id="introKicker">数智新技艺　智能体应用</p>
       <h1>一条消息的<br>十二小时</h1>
       <p class="lede">写一条消息，扔进一所学校。接下来十二小时，它会经过六百个人。<br>你也可以中途说一句，然后看看数字差多少。</p>
 
@@ -265,7 +265,7 @@
     <div class="hud-top">
       <div class="clock">
         <span id="clockT">T + 0.0h</span>
-        <small id="clockSub">600 人 · 0 人已触达</small>
+        <small id="clockSub">600 人，0 人已触达</small>
       </div>
       <div class="controls">
         <button id="pauseBtn">暂停</button>
@@ -352,11 +352,11 @@ const CFG = {
 
 /* ---------- 六种人格 ---------- */
 const PERSONAS = [
-  { k:'steady',  name:'班委 · 稳妥型', tau:0.86, emo:0.24, ident:0.82, conf:0.50, cool:22, w:0.16 },
-  { k:'anxious', name:'新生 · 焦虑型', tau:0.80, emo:0.88, ident:0.46, conf:0.76, cool:18, w:0.22 },
-  { k:'social',  name:'社团 · 活跃型', tau:0.60, emo:0.62, ident:0.86, conf:0.56, cool:26, w:0.18 },
-  { k:'skeptic', name:'学长 · 怀疑型', tau:0.34, emo:0.20, ident:0.22, conf:0.20, cool:20, w:0.18 },
-  { k:'busy',    name:'备考 · 低带宽', tau:0.66, emo:0.34, ident:0.16, conf:0.72, cool:16, w:0.16 },
+  { k:'steady',  name:'稳妥的班委',   tau:0.86, emo:0.24, ident:0.82, conf:0.50, cool:22, w:0.16 },
+  { k:'anxious', name:'容易慌的新生', tau:0.80, emo:0.88, ident:0.46, conf:0.76, cool:18, w:0.22 },
+  { k:'social',  name:'活跃的社团干事', tau:0.60, emo:0.62, ident:0.86, conf:0.56, cool:26, w:0.18 },
+  { k:'skeptic', name:'习惯怀疑的学长', tau:0.34, emo:0.20, ident:0.22, conf:0.20, cool:20, w:0.18 },
+  { k:'busy',    name:'忙着备考的人',  tau:0.66, emo:0.34, ident:0.16, conf:0.72, cool:16, w:0.16 },
   { k:'hub',     name:'意见领袖',      tau:0.30, emo:0.46, ident:0.56, conf:0.26, cool:40, w:0.10 }
 ];
 
@@ -965,7 +965,7 @@ function updateUI(){
   $('#mRing').textContent = sim.ring;
   const hours = sim.tick / CFG.TICKS * CFG.HOURS;
   $('#clockT').textContent = 'T + ' + hours.toFixed(1) + 'h';
-  $('#clockSub').textContent = '600 人 · ' + reach + ' 人已触达';
+  $('#clockSub').textContent = '600 人，' + reach + ' 人已触达';
   $('#progress').style.width = (sim.tick / CFG.TICKS * 100) + '%';
   $('#tLabel').textContent = hours.toFixed(1) + ' / 12 小时';
   drawCurve();
@@ -1125,9 +1125,9 @@ $('#net').addEventListener('mousemove', e=>{
     : label;
   const quote = sim.reason[best] || '（没留下记录）';
   tip.innerHTML =
-    '<b>' + n.persona.name + ' · ' + label + '</b>' +
+    '<b>' + n.persona.name + '，' + label + '</b>' +
     (st === 2 ? '<div class="q">「' + quote + '」</div>' : '') +
-    '<div class="m">' + time + ' · 熟人里 ' + Math.round(neighborShareRatio(sim,best)*100) + '% 已转</div>';
+    '<div class="m">' + time + '，熟人里 ' + Math.round(neighborShareRatio(sim,best)*100) + '% 已转</div>';
   tip.classList.remove('hidden');
   const tw = 280, th = 100;
   tip.style.left = clamp(mx + 16, 8, W - tw - 8) + 'px';
@@ -1224,7 +1224,7 @@ function drawCard(r){
 
   g.fillStyle = '#7C8AA5';
   g.font = '26px ' + F;
-  g.fillText('覆盖 ' + r.reached + ' / 600 人　·　转发 ' + r.shares + ' 次　·　峰值并发 ' + r.peak, pad, pad + 142);
+  g.fillText('覆盖 ' + r.reached + ' / 600 人　　转发 ' + r.shares + ' 次　　同时在转 ' + r.peak, pad, pad + 142);
 
   // 四个数字
   const stats = [
@@ -1292,7 +1292,7 @@ function drawCard(r){
   g.fillStyle = 'rgba(255,255,255,0.09)';
   g.fillRect(pad, Hc-170, Wc-pad*2, 1);
   g.fillStyle = '#5B6883'; g.font = '21px ' + F;
-  g.fillText('《' + window.META.title + '》· ' + window.META.subtitle, pad, Hc-116);
+  g.fillText('《' + window.META.title + '》　' + window.META.subtitle, pad, Hc-116);
   g.fillText(window.META.event, pad, Hc-80);
   if(window.META.author){
     g.fillStyle = '#7C8AA5';
