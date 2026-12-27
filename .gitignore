@@ -2,3 +2,7 @@
 .screenshots/
 .trae-html-share-packages/
 *.docx
+*.doc
+*.pdf
+*.xlsx
+*.pptx
