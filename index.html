@@ -12,8 +12,7 @@
     title: '一条消息的十二小时',
     subtitle: '多智能体传播沙盘',
     author: '',            // 填你的名字
-    college: '设计学院',
-    event: '华南理工大学 2026 年大学生网络文化节　数智新技艺'
+    college: '设计学院'
   };
 </script>
 <style>
@@ -38,12 +37,6 @@
     min-height:100%;display:flex;flex-direction:column;
     padding:40px clamp(26px,5vw,72px) 34px;
   }
-  .seal{
-    align-self:flex-end;flex:none;
-    border:1.5px solid #A6302C;color:#A6302C;
-    font-size:10.5px;letter-spacing:.16em;
-    padding:7px 11px 6px;transform:rotate(-3deg);opacity:.92;
-  }
   .hero{
     flex:1;display:grid;grid-template-columns:1.02fr .98fr;
     gap:clamp(26px,5vw,76px);align-items:center;
@@ -61,7 +54,6 @@
   .field{display:block;margin-top:24px}
   .field:first-child{margin-top:0}
   .label{display:block;font-size:11.5px;letter-spacing:.08em;color:#7A7F75;margin-bottom:10px}
-  .label b{color:#A6302C;font-weight:400;letter-spacing:.04em}
   textarea{
     width:100%;background:transparent;border:none;
     border-bottom:1px solid rgba(28,33,29,.4);
@@ -76,6 +68,8 @@
   }
   .seg button:hover{color:#1C211D}
   .seg button.on{color:#1C211D;border-bottom-color:#A6302C}
+  .read{margin-top:9px;font-size:11.5px;color:#8A8F85}
+  .read b{color:#A6302C;font-weight:400}
   .primary{
     margin-top:32px;width:100%;padding:16px;border:none;cursor:pointer;
     background:#1C211D;color:#F1EDE3;font-family:inherit;font-size:14px;letter-spacing:.08em;
@@ -109,20 +103,30 @@
     padding:7px 14px;font-size:12.5px;cursor:pointer;font-family:inherit;
   }
   .controls button:hover{color:#EDEAE0;border-color:rgba(255,255,255,.5)}
-  .metrics{
-    position:absolute;top:92px;right:26px;width:246px;padding:18px 18px 14px;
-    background:rgba(13,17,16,.86);border:1px solid rgba(255,255,255,.1);
+  /* 点开一个人时，贴在他旁边的卡片 */
+  .who{
+    position:absolute;width:236px;padding:15px 16px 14px;
+    background:#F1EDE3;color:#1C211D;border-left:3px solid #A6302C;
+    font-size:12.5px;line-height:1.7;z-index:9;
+    box-shadow:0 18px 44px rgba(0,0,0,.45);
   }
-  .metric{display:flex;justify-content:space-between;align-items:baseline;padding:7px 0}
-  .metric span{font-size:12px;color:#7E857C;letter-spacing:.06em}
-  .metric b{font-family:"Songti SC",serif;font-size:21px;font-weight:600;font-variant-numeric:tabular-nums;color:#EDEAE0}
-  #curve{width:100%;height:76px;margin-top:10px;display:block}
-  .legend{margin-top:10px;font-size:10.5px;color:#6B726A;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
-  .dot{width:7px;height:7px;display:inline-block}
-  .dot.rumor{background:#FF5A47;box-shadow:0 0 8px rgba(255,90,71,.8)}
-  .dot.cold{background:#A83E34}
-  .dot.aware{background:#4B5670}
-  .dot.immune{background:#4ED2F0;box-shadow:0 0 8px rgba(78,210,240,.8)}
+  .who-head{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:7px}
+  .who-head b{font-size:13px;font-weight:600}
+  .who-head em{font-style:normal;font-size:10.5px;color:#8A8F85;flex:none}
+  .who-quote{color:#3A403A;margin-bottom:11px}
+  .wb{display:flex;align-items:center;gap:8px;font-size:10.5px;color:#7A7F75;margin-bottom:4px}
+  .wb>span{width:24px;flex:none}
+  .tr{flex:1;height:5px;background:rgba(28,33,29,.1)}
+  .tr i{display:block;height:100%;background:#9AA096}
+  .wb.dom>span{color:#A6302C}
+  .wb.dom .tr i{background:#A6302C}
+  .who-act{
+    width:100%;margin-top:10px;padding:9px;border:none;cursor:pointer;
+    background:#1C211D;color:#F1EDE3;font-family:inherit;font-size:12.5px;letter-spacing:.04em;
+  }
+  .who-act:hover:not(:disabled){background:#A6302C}
+  .who-act:disabled{background:transparent;color:#8A8F85;border:1px solid rgba(28,33,29,.25);cursor:default}
+  .who-reach{margin-top:8px;font-size:10.5px;color:#8A8F85}
 
   .dock{
     position:absolute;left:0;right:0;bottom:0;padding:18px 26px 24px;
@@ -134,24 +138,7 @@
   .timeline .bar:hover{height:5px}
   #progress{position:absolute;left:0;top:0;bottom:0;background:#F1EDE3;width:0}
   #tLabel{font-size:11.5px;color:#7E857C;letter-spacing:.06em;font-variant-numeric:tabular-nums}
-  .acts{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
-  .acts button{
-    background:transparent;border:1px solid rgba(241,237,227,.45);color:#D9D5C9;
-    padding:9px 17px;font-size:13px;cursor:pointer;font-family:inherit;transition:.15s;
-  }
-  .acts button:hover:not(:disabled){background:rgba(241,237,227,.12);color:#F6F3E9;border-color:rgba(241,237,227,.85)}
-  .acts button:disabled{opacity:.3;cursor:default}
   .hint{font-size:11.5px;color:#5C635B;letter-spacing:.03em;margin-left:6px}
-
-  .tip{
-    position:absolute;max-width:290px;padding:13px 15px;
-    background:#F1EDE3;color:#1C211D;border-left:3px solid #A6302C;
-    font-size:12.5px;line-height:1.75;pointer-events:none;z-index:9;
-    box-shadow:0 18px 44px rgba(0,0,0,.45);
-  }
-  .tip b{display:block;color:#A6302C;font-size:11.5px;letter-spacing:.06em;margin-bottom:6px;font-weight:500}
-  .tip .q{color:#1C211D}
-  .tip .m{color:#8A8F85;font-size:11px;margin-top:7px}
 
   /* ========== 第三幕：病历卡（回到纸上） ========== */
   #act-report{
@@ -163,26 +150,20 @@
   }
   .report{display:flex;gap:clamp(24px,4vw,60px);width:min(1160px,100%);align-items:flex-start;flex-wrap:wrap}
   .report-left{flex:1;min-width:330px}
-  .kicker{font-size:11px;letter-spacing:.16em;color:#A6302C;margin-bottom:14px}
   h2{
     font-family:"Songti SC","Noto Serif SC",serif;font-size:clamp(28px,3.4vw,40px);
     font-weight:600;line-height:1.32;letter-spacing:-.01em;
   }
-  .grid{display:grid;grid-template-columns:1fr 1fr;margin-top:24px;border-top:1px solid rgba(28,33,29,.3)}
-  .grid>div{padding:15px 0 13px;border-bottom:1px solid rgba(28,33,29,.14)}
-  .grid>div:nth-child(odd){border-right:1px solid rgba(28,33,29,.14);padding-right:18px}
-  .grid>div:nth-child(even){padding-left:18px}
-  .grid span{display:block;font-size:11px;letter-spacing:.08em;color:#7A7F75}
-  .grid b{font-family:"Songti SC",serif;font-size:34px;font-weight:600;font-variant-numeric:tabular-nums}
-  .bars{margin-top:26px;display:flex;flex-direction:column;gap:11px}
+  .rpNums{margin-top:18px;font-size:13px;line-height:2;color:#5A6058}
+  .rpNums b{font-family:"Songti SC",serif;font-size:19px;font-weight:600;color:#1C211D;font-variant-numeric:tabular-nums;margin-right:4px}
+  .bars{margin-top:22px;display:flex;flex-direction:column;gap:11px}
   .bar-row{display:flex;align-items:center;gap:13px;font-size:12.5px}
   .bar-row>span{width:88px;color:#5A6058;flex:none}
   .track{flex:1;height:8px;background:rgba(28,33,29,.1)}
   .track i{display:block;height:100%;width:0;background:#9A9F94;transition:width .8s ease}
   .track i.mine{background:#A6302C}
   .bar-row em{width:36px;text-align:right;font-style:normal;font-variant-numeric:tabular-nums}
-  .advice{margin-top:26px;list-style:none;display:flex;flex-direction:column;gap:12px}
-  .advice li{font-size:13.5px;line-height:1.9;color:#4A5048;padding-left:16px;border-left:2px solid rgba(166,48,44,.5)}
+  .rpLine{margin-top:20px;font-size:13.5px;line-height:1.95;color:#4A5048;padding-left:16px;border-left:2px solid rgba(166,48,44,.5)}
   .report-actions{display:flex;gap:12px;margin-top:30px;flex-wrap:wrap}
   .report-actions .primary{margin-top:0;width:auto;padding:14px 26px}
   .ghost{
@@ -198,7 +179,6 @@
   @media (max-width:900px){
     .hero{grid-template-columns:1fr;gap:34px}
     h1{font-size:clamp(38px,10vw,58px)}
-    .metrics{display:none}
     .report-right{flex:1 1 100%}
   }
 </style>
@@ -209,22 +189,21 @@
   <!-- ========== 第一幕：写消息 ========== -->
   <section id="act-intro" class="act">
     <div class="sheet">
-      <div class="seal">数智新技艺　智能体应用</div>
-
       <div class="hero">
         <div>
           <h1>一条消息的<br>十二小时</h1>
-          <p class="lede">写一条消息，扔进一所学校。接下来十二小时，它会经过六百个人。<br>你也可以中途说一句，然后看看数字差多少。</p>
+          <p class="lede">写一条消息，扔进一所学校。接下来十二小时，它会经过六百个人。<br>中途你可以拦下一个人说清楚，再看看数字差多少。</p>
         </div>
 
         <div class="form">
           <label class="field">
             <span class="label">你要发的消息</span>
-            <textarea id="msgInput" rows="3">听说下周有几天改成线上上课，教务处好像发通知了，订了车票的留意一下！</textarea>
+            <textarea id="msgInput" rows="2">听说下周有几天改成线上上课，教务处好像发通知了，订了车票的留意一下！</textarea>
           </label>
+          <p class="read" id="emoLine">这句话读起来<b>有点紧张</b>。</p>
 
           <div class="field">
-            <span class="label">发布在哪里</span>
+            <span class="label">发在</span>
             <div class="seg" id="sceneSeg">
               <button data-v="class" class="on">班群</button>
               <button data-v="club">社团群</button>
@@ -233,29 +212,11 @@
             </div>
           </div>
 
-          <div class="field">
-            <span class="label">你是谁</span>
-            <div class="seg" id="roleSeg">
-              <button data-v="peer" class="on">普通同学</button>
-              <button data-v="rep">班委</button>
-              <button data-v="lead">社团负责人</button>
-            </div>
-          </div>
-
-          <div class="field">
-            <span class="label">这条消息有多急 <b id="emoLabel">已自动判断</b></span>
-            <div class="seg" id="emoSeg">
-              <button data-v="0.25">平静</button>
-              <button data-v="0.55" class="on">紧张</button>
-              <button data-v="0.85">炸锅</button>
-            </div>
-          </div>
-
           <button id="startBtn" class="primary">放进这所学校</button>
         </div>
       </div>
 
-      <p class="footnote">六百个节点各自做判断，没有调用大模型。同样的输入，每次跑出来都一样。</p>
+      <p class="footnote">六百个人各自做判断，没有调用大模型。同样的输入，每次跑出来都一样。</p>
     </div>
   </section>
 
@@ -265,59 +226,36 @@
     <div class="hud-top">
       <div class="clock">
         <span id="clockT">T + 0.0h</span>
-        <small id="clockSub">600 人，0 人已触达</small>
+        <small id="clockSub">0 / 600 人看到</small>
       </div>
       <div class="controls">
         <button id="pauseBtn">暂停</button>
-        <button id="speedBtn">2×</button>
         <button id="resetBtn">重来</button>
       </div>
     </div>
 
-    <aside class="metrics">
-      <div class="metric"><span>看到了</span><b id="mReach">0</b></div>
-      <div class="metric"><span>转发了</span><b id="mShare">0</b></div>
-      <div class="metric"><span>同时在转</span><b id="mPeak">0</b></div>
-      <div class="metric"><span>传了几圈</span><b id="mRing">0</b></div>
-      <canvas id="curve" width="240" height="76"></canvas>
-      <div class="legend">
-        <i class="dot rumor"></i>转发中　<i class="dot cold"></i>转过　<i class="dot aware"></i>看到　<i class="dot immune"></i>澄清
-      </div>
-    </aside>
-
     <div class="dock">
       <div class="timeline">
         <div class="bar" id="tlBar"><div id="progress"></div></div>
-        <span id="tLabel">0 / 12 小时</span>
+        <span id="tLabel">0.0 / 12 小时</span>
       </div>
-      <div class="acts">
-        <button data-iv="class">发澄清给本班</button>
-        <button data-iv="hubs">单独找几个关键的人</button>
-        <button data-iv="public">公开发一条</button>
-        <span class="hint">澄清点得越早，后面那条曲线塌得越低。点任意节点，看它当时怎么想的。</span>
-      </div>
+      <p class="hint" id="hint"></p>
     </div>
 
-    <div id="tip" class="tip hidden"></div>
+    <div id="who" class="who hidden"></div>
   </section>
 
   <!-- ========== 第三幕：病历卡 ========== -->
   <section id="act-report" class="act hidden">
     <div class="report">
       <div class="report-left">
-        <p class="kicker">传播病历卡</p>
         <h2 id="rpTitle">这条消息，走了多远</h2>
-        <div class="grid">
-          <div><span>看到了</span><b id="rpReach">0</b></div>
-          <div><span>转发了</span><b id="rpShare">0</b></div>
-          <div><span>同时在转</span><b id="rpPeak">0</b></div>
-          <div><span>传了几圈</span><b id="rpRing">0</b></div>
-        </div>
+        <p class="rpNums"><b id="rpReach">0</b> 人看到　<b id="rpShare">0</b> 次转发　最多同时有 <b id="rpPeak">0</b> 人在转　最远传到第 <b id="rpRing">0</b> 圈</p>
         <div class="bars">
           <div class="bar-row"><span>如果不管它</span><div class="track"><i id="barBase"></i></div><em id="vBase">0</em></div>
-          <div class="bar-row"><span id="labMine">你澄清之后</span><div class="track"><i id="barMine" class="mine"></i></div><em id="vMine">0</em></div>
+          <div class="bar-row"><span id="labMine">你之后</span><div class="track"><i id="barMine" class="mine"></i></div><em id="vMine">0</em></div>
         </div>
-        <ul class="advice" id="rpAdvice"></ul>
+        <p class="rpLine" id="rpLine"></p>
         <div class="report-actions">
           <button id="saveCardBtn" class="primary">保存这张卡</button>
           <button id="againBtn" class="ghost">换一条消息再来</button>
@@ -372,17 +310,17 @@ const PHRASES = {
     trust:      ['不太确定，但先信一半。','看着像真的，我不敢赌。'],
     emotion:    ['心一下提起来了，手比脑子快。','越看越慌，先转出去再说。'],
     identity:   ['这不就是我们这届的事吗。','跟自己有关，我不能装没看见。'],
-    conformity: ['群里刷屏了，我不转像什么都不知道。','所有人都在转，我怕自己是最后一个知道的。']
+    conformity: ['群里都刷屏了，我不转，倒像什么都不知道。','所有人都在转，我怕自己是最后一个知道的。']
   },
   social: {
-    trust:      ['社团里传出来的，应该有点来头。','发的人是熟人，先信了。'],
-    emotion:    ['这么劲爆，不发出去憋得慌。','情绪上来了，转发比思考快一步。'],
+    trust:      ['社团里传出来的，应该有点根据。','发的人是熟人，先信了。'],
+    emotion:    ['这么劲爆，不发出去憋得慌。','越看越上头，忍不住就转了。'],
     identity:   ['这事儿跟我们社团直接相关。','我们社团的人都该知道。'],
-    conformity: ['社团群都在讨论，我也跟一句。','不参与就掉队了。']
+    conformity: ['社团群都在讨论，我也转一个。','不跟着转，显得有点不合群。']
   },
   skeptic: {
-    trust:      ['没写来源，先放着。','这种口气见多了，八成是编的。'],
-    emotion:    ['越激动越可疑。','情绪这么满，事实大概很空。'],
+    trust:      ['没写来源，先放着。','这种口气我见多了，八成是编的。'],
+    emotion:    ['越激动越可疑。','话说得这么满，反而让人不信。'],
     identity:   ['跟我关系不大。','这种事轮不到我操心。'],
     conformity: ['别人转是别人的事。','转的人多不代表对。']
   },
@@ -393,10 +331,10 @@ const PHRASES = {
     conformity: ['大家都在转，应该没错。','没时间判断，跟着大流走。']
   },
   hub: {
-    trust:      ['我自己核实了一半，剩下一半赌一把。','来源不清，但我愿意先抛出去。'],
-    emotion:    ['这话题有热度，值得发。','情绪价值够，转出去有人接。'],
-    identity:   ['跟我关注的领域对上了。','这事我说句话有分量。'],
-    conformity: ['已经成话题了，我不参与就缺席。','热度到了，跟进一下。']
+    trust:      ['我自己核实了一半，剩下一半赌一把。','来源不清，但我愿意先发出去。'],
+    emotion:    ['这话题有热度，值得发。','这话题带劲，转出去肯定有人接。'],
+    identity:   ['正好是我平时关注的事。','这事我说句话有分量。'],
+    conformity: ['已经成话题了，我不说两句不合适。','热度上来了，赶紧跟一条。']
   }
 };
 
@@ -598,7 +536,6 @@ function newSim(){
     rngIv: mulberry32(CFG.SEED ^ 0x2545f491),    // 只给干预用（避免扰动扩散随机流）
     state: new Uint8Array(CFG.N),
     attempts: new Uint8Array(CFG.N),
-    told: new Uint8Array(CFG.N),                 // 已经被辟谣告知过（看到也不会转）
     sharedAt: new Int16Array(CFG.N).fill(-1),
     coolAt: new Int16Array(CFG.N).fill(-1),
     reason: new Array(CFG.N).fill(''),
@@ -606,7 +543,6 @@ function newSim(){
     peak: 0,
     peakTick: 0,
     ring: 0,
-    history: new Float64Array(CFG.TICKS + 1),
     interventions: [],
     source,
     ended: false
@@ -617,7 +553,6 @@ function newSim(){
   s.shares = 1;
   s.reason[s.source] = '这条消息是我发出去的。';
   runParams.seeds.forEach(id=>{ if(s.state[id] === 0) s.state[id] = 1; });
-  s.history[0] = 1;
   return s;
 }
 
@@ -676,7 +611,7 @@ function step(sim){
 
   // 到点的干预
   for(const iv of sim.interventions){
-    if(!iv.done && iv.at === sim.tick) applyIntervention(sim, iv);
+    if(!iv.done && iv.at === sim.tick) applyTalk(sim, iv);
   }
 
   // 已经转了很久的人会自然冷下来（消息失去新鲜感）
@@ -696,7 +631,6 @@ function step(sim){
       if(sim.attempts[n] >= CFG.MAX_ATTEMPTS) continue;
       if(sim.rng() < CFG.EXPOSURE){
         if(sim.state[n] === 0) sim.state[n] = 1;
-        if(sim.told[n]){ sim.state[n] = 3; continue; }   // 已经被告知过，看到也不转
         sim.attempts[n]++;
         tryShare(sim, n);
       }
@@ -704,55 +638,50 @@ function step(sim){
   }
 
   // 统计
-  let cur = 0, reach = 0;
-  for(let i=0;i<CFG.N;i++){
-    if(sim.state[i] === 2) cur++;
-    if(sim.state[i] >= 1) reach++;
-  }
+  let cur = 0;
+  for(let i=0;i<CFG.N;i++) if(sim.state[i] === 2) cur++;
   if(cur > sim.peak){ sim.peak = cur; sim.peakTick = sim.tick; }
   sim.tick++;
-  sim.history[sim.tick] = cur;
   if(cur === 0 && sim.tick > 14) sim.ended = true;
 }
 
-function applyIntervention(sim, iv){
+/* 找一个人说清楚：他信了，会顺带说服身边那几个人。
+   越靠得近越有效，所以"跟谁说"比"说什么"更决定结果。 */
+function applyTalk(sim, iv){
   iv.done = true;
-  let targets = [];
-  if(iv.type === 'class'){
-    targets = (runParams.homeClass >= 0)
-      ? classMembers[runParams.homeClass].slice()
-      : classMembers[0].slice();
-  } else if(iv.type === 'hubs'){
-    const top = Array.from({length:CFG.N},(_,i)=>i)
-      .sort((a,b)=>deg[b]-deg[a]).slice(0, 14);
-    const set = new Set(top);
-    top.forEach(id=>adj[id].forEach(n=>set.add(n)));
-    targets = Array.from(set);
-  } else {
-    targets = pickRandom(CFG.N, Math.round(CFG.N*0.45), sim.rngIv);
-  }
-
-  const auth = runParams.authority * (iv.type === 'public' ? 0.75 : 1);
+  const auth = runParams.authority;
+  const seen = new Set([iv.id]);
+  const queue = [{ id: iv.id, d: 0 }];
   let conv = 0;
-  for(const id of targets){
-    if(sim.state[id] === 3) continue;
-    const nd = nodes[id];
-    let p = sigmoid(5 * (0.60 * nd.tau * auth + 0.40 * (1 - 0.70 * runParams.emotion) - 0.46));
-    if(sim.state[id] === 2) p *= 0.55;   // 已经转出去的人更难回头
-    if(sim.rngIv() < p){
-      if(sim.state[id] === 2){          // 正在传的人：删掉、并公开澄清
-        conv++;
-        sim.state[id] = 3;
-        addRipple(nd.x, nd.y, 1);
-      } else if(sim.state[id] === 1){   // 已经看到还没转的人：当场劝住
-        sim.state[id] = 3;
-      } else {                          // 还没看到的人：记一笔，以后看到也不会转
-        sim.told[id] = 1;
+
+  while(queue.length){
+    const cur = queue.shift();
+    const st = sim.state[cur.id];
+    if(st === 3 || st === 5) continue;
+    const nd = nodes[cur.id];
+    let p = sigmoid(5 * (0.55*nd.tau*auth + 0.45*(1 - 0.65*runParams.emotion) - 0.42));
+    p *= cur.d === 0 ? 1.9 : cur.d === 1 ? 0.8 : 0.22;
+    if(st === 2) p *= 0.72;                        // 已经转出去的人，回头更难
+    if(sim.rngIv() >= clamp(p, 0.02, 0.97)) continue;
+
+    if(st === 2) conv++;
+    // 看到过的人：撤回那条转发；还没看到的人：知道是假的，以后也不转
+    sim.state[cur.id] = st === 0 ? 5 : 3;
+    addRipple(nd.x, nd.y, 1);
+
+    if(cur.d < 2){
+      for(const n of adj[cur.id]){
+        if(seen.has(n)) continue;
+        seen.add(n);
+        queue.push({ id: n, d: cur.d + 1 });
       }
     }
   }
   iv.converted = conv;
 }
+
+/* 真的看到过这条消息的人（被告知的不算） */
+function isAware(st){ return st >= 1 && st !== 5; }
 
 /* ---------- 基线：什么都不做 ---------- */
 function runBaseline(){
@@ -761,7 +690,7 @@ function runBaseline(){
   for(let i=0;i<CFG.TICKS;i++) step(s);
   runParams = keep;
   let reach = 0;
-  for(let i=0;i<CFG.N;i++) if(s.state[i] >= 1) reach++;
+  for(let i=0;i<CFG.N;i++) if(isAware(s.state[i])) reach++;
   return { reached: reach, shares: s.shares, peak: s.peak, ring: s.ring };
 }
 
@@ -770,10 +699,10 @@ const canvas = $('#net');
 const ctx = canvas.getContext('2d');
 let W = 0, H = 0, DPR = Math.min(2, window.devicePixelRatio || 1);
 let ripples = [];
-let running = false, paused = false, speed = 1, acc = 0, lastTs = 0;
+let running = false, paused = false, acc = 0, lastTs = 0;
 let sim = null;
 let baseline = null;
-let hoverId = -1;
+let hoverId = -1, selId = -1;
 
 function glow(rgb, size){
   const c = document.createElement('canvas');
@@ -861,6 +790,17 @@ function drawNodes(){
   ctx.fillStyle = 'rgba(88,102,132,0.85)';
   ctx.fill();
 
+  // 被告知过、没看到原文的人
+  ctx.beginPath();
+  for(let i=0;i<CFG.N;i++){
+    if(sim.state[i] !== 5) continue;
+    const n = nodes[i];
+    ctx.moveTo(n.x + 1.9, n.y);
+    ctx.arc(n.x, n.y, 1.9, 0, Math.PI*2);
+  }
+  ctx.fillStyle = 'rgba(78,210,240,0.38)';
+  ctx.fill();
+
   // 已澄清
   for(let i=0;i<CFG.N;i++){
     if(sim.state[i] !== 3) continue;
@@ -922,53 +862,35 @@ function drawNodes(){
     ctx.stroke();
   }
 
+  // 选中的人：亮一点的圈
+  if(selId >= 0){
+    const n = nodes[selId];
+    ctx.beginPath();
+    ctx.arc(n.x, n.y, 11, 0, Math.PI*2);
+    ctx.strokeStyle = 'rgba(241,237,227,0.95)';
+    ctx.lineWidth = 1.4;
+    ctx.stroke();
+  }
+
   // 悬停高亮
   if(hoverId >= 0){
     const n = nodes[hoverId];
     ctx.beginPath();
-    ctx.arc(n.x, n.y, 9, 0, Math.PI*2);
-    ctx.strokeStyle = 'rgba(246,199,104,0.9)';
-    ctx.lineWidth = 1.2;
+    ctx.arc(n.x, n.y, 8, 0, Math.PI*2);
+    ctx.strokeStyle = 'rgba(246,199,104,0.85)';
+    ctx.lineWidth = 1.1;
     ctx.stroke();
   }
 }
 
-function drawCurve(){
-  const c = $('#curve');
-  const g = c.getContext('2d');
-  const w = c.width, h = c.height;
-  g.clearRect(0,0,w,h);
-  const maxV = Math.max(1, ...sim.history);
-  g.beginPath();
-  for(let i=0;i<=sim.tick;i++){
-    const x = i / CFG.TICKS * w;
-    const y = h - (sim.history[i] / maxV) * (h - 8) - 4;
-    i ? g.lineTo(x,y) : g.moveTo(x,y);
-  }
-  g.strokeStyle = 'rgba(255,90,71,0.9)';
-  g.lineWidth = 1.6;
-  g.stroke();
-  g.lineTo(sim.tick / CFG.TICKS * w, h);
-  g.lineTo(0, h);
-  g.closePath();
-  g.fillStyle = 'rgba(255,90,71,0.12)';
-  g.fill();
-}
-
-let uiAcc = 0;
 function updateUI(){
   let reach = 0;
-  for(let i=0;i<CFG.N;i++) if(sim.state[i] >= 1) reach++;
-  $('#mReach').textContent = reach;
-  $('#mShare').textContent = sim.shares;
-  $('#mPeak').textContent = sim.peak;
-  $('#mRing').textContent = sim.ring;
+  for(let i=0;i<CFG.N;i++) if(isAware(sim.state[i])) reach++;
   const hours = sim.tick / CFG.TICKS * CFG.HOURS;
   $('#clockT').textContent = 'T + ' + hours.toFixed(1) + 'h';
-  $('#clockSub').textContent = '600 人，' + reach + ' 人已触达';
+  $('#clockSub').textContent = reach + ' / ' + CFG.N + ' 人看到，' + sim.shares + ' 次转发';
   $('#progress').style.width = (sim.tick / CFG.TICKS * 100) + '%';
   $('#tLabel').textContent = hours.toFixed(1) + ' / 12 小时';
-  drawCurve();
 }
 
 function loop(ts){
@@ -976,7 +898,7 @@ function loop(ts){
   if(!running || paused || !sim) return;
   const dt = lastTs ? ts - lastTs : 16;
   lastTs = ts;
-  acc += dt * speed;
+  acc += dt;
   while(acc >= CFG.TICK_MS && sim.tick < CFG.TICKS && !sim.ended){
     step(sim);
     acc -= CFG.TICK_MS;
@@ -989,8 +911,10 @@ function loop(ts){
   updateUI();
 }
 
-/* ---------- 交互 ---------- */
-let scene = 'class', role = 'peer', emotion = 0.55;
+/* ---------- 交互：点一个人，看他怎么想，再决定要不要跟他说 ---------- */
+let scene = 'class', emotion = 0.55;
+const TALKS = 3;
+let talksLeft = TALKS;
 
 function bindSeg(id, cb){
   const el = $('#'+id);
@@ -1002,12 +926,8 @@ function bindSeg(id, cb){
     cb(b.dataset.v);
   });
 }
-
 bindSeg('sceneSeg', v=>{ scene = v; });
-bindSeg('roleSeg',  v=>{ role  = v; });
-bindSeg('emoSeg',   v=>{ emotion = parseFloat(v); emoManual = true; $('#emoLabel').textContent = '手动选择'; });
 
-let emoManual = false;
 const HOT_WORDS = ['紧急','速看','赶紧','停课','取消','封','骗','危险','塌','火灾','通知','全校','最后','必须','别去','快转','扩散'];
 
 function autoEmotion(text){
@@ -1018,30 +938,143 @@ function autoEmotion(text){
   if(hits >= 1.2) return 0.55;
   return 0.25;
 }
+function showEmotion(){
+  $('#emoLine').innerHTML = '这句话读起来' + (
+    emotion >= 0.8 ? '<b>像要炸锅</b>。'
+    : emotion >= 0.45 ? '<b>有点紧张</b>。'
+    : '<b>没什么火气</b>。'
+  );
+}
 
 $('#msgInput').addEventListener('input', e=>{
-  if(emoManual) return;
-  const v = autoEmotion(e.target.value);
-  emotion = v;
-  $$('#emoSeg button').forEach(b=>{
-    b.classList.toggle('on', parseFloat(b.dataset.v) === v);
-  });
-  $('#emoLabel').textContent = '已自动判断';
+  emotion = autoEmotion(e.target.value);
+  showEmotion();
 });
 
 // 载入时先按默认文案判断一次情绪强度
-(function(){
-  const v = autoEmotion($('#msgInput').value);
-  emotion = v;
-  $$('#emoSeg button').forEach(b=>{
-    b.classList.toggle('on', parseFloat(b.dataset.v) === v);
-  });
-})();
+emotion = autoEmotion($('#msgInput').value);
+showEmotion();
+
+function updateHint(){
+  $('#hint').textContent = talksLeft > 0
+    ? '点画面里的任何一个人。这次你只来得及跟 ' + talksLeft + ' 个人说清楚。'
+    : '三个人都说过了。剩下的时间只能看着。';
+}
+
+/* 卡片：一个人的四个参数，和他当时说的话 */
+const DRIVER_LABEL = { trust:'信任', emotion:'情绪', identity:'身份', conformity:'从众' };
+
+function stateLabel(i){
+  const st = sim.state[i];
+  return st === 2 ? '正在转发' : st === 4 ? '转过，已经冷了' : st === 3 ? '已经明白'
+       : st === 5 ? '被告知过，不会转'
+       : st === 1 ? '看到了，没转' : '还没看到';
+}
+
+function nearbyCount(i){
+  const s = new Set([i]);
+  for(const n of adj[i]){
+    s.add(n);
+    for(const m of adj[n]) s.add(m);
+  }
+  return s.size - 1;
+}
+
+function placeWho(nd){
+  const el = $('#who');
+  const w = el.offsetWidth || 236, h = el.offsetHeight || 220;
+  el.style.left = clamp(nd.x + 16, 10, Math.max(10, W - w - 10)) + 'px';
+  el.style.top  = clamp(nd.y - h/2, 74, Math.max(74, H - h - 104)) + 'px';
+}
+
+function openWho(i){
+  selId = i;
+  paused = true;
+  $('#pauseBtn').textContent = '继续';
+
+  const nd = nodes[i];
+  const st = sim.state[i];
+  const dom = DRIVER_LABEL[driverOf(nd, neighborShareRatio(sim, i), runParams)];
+
+  const bars = [['信任', nd.tau], ['情绪', nd.emo], ['身份', nd.ident], ['从众', nd.conf]]
+    .map(([k, v]) =>
+      '<div class="wb' + (k === dom ? ' dom' : '') + '">' +
+        '<span>' + k + '</span><div class="tr"><i style="width:' + Math.round(v*100) + '%"></i></div>' +
+      '</div>')
+    .join('');
+
+  const quote = (st === 2 && sim.reason[i]) ? '<p class="who-quote">「' + sim.reason[i] + '」</p>' : '';
+  const known = st === 3 || st === 5;
+  const canTalk = !known && talksLeft > 0;
+  const actLabel = known ? '已经说过了' : talksLeft > 0 ? '跟他说清楚' : '来不及了';
+  const reach = st === 3
+      ? (sim.sharedAt[i] >= 0 ? '他已经把那条消息收回来了。' : '他听进去了，不会转这条消息。')
+    : st === 5 ? '他已经知道是怎么回事了，以后也不会转。'
+    : '说通了，他周围 ' + nearbyCount(i) + ' 个人也可能跟着听。';
+
+  $('#who').innerHTML =
+    '<div class="who-head"><b>' + nd.persona.name + '</b><em>' + stateLabel(i) + '</em></div>' +
+    quote + bars +
+    '<button class="who-act"' + (canTalk ? '' : ' disabled') + '>' + actLabel + '</button>' +
+    '<p class="who-reach">' + reach + '</p>';
+
+  $('#who').classList.remove('hidden');
+  placeWho(nd);
+}
+
+function closeWho(){
+  selId = -1;
+  $('#who').classList.add('hidden');
+}
+
+function pickNode(clientX, clientY){
+  const r = canvas.getBoundingClientRect();
+  const mx = clientX - r.left, my = clientY - r.top;
+  let best = -1, bd = 18*18;
+  for(let i=0;i<CFG.N;i++){
+    const n = nodes[i];
+    const d = (n.x-mx)*(n.x-mx) + (n.y-my)*(n.y-my);
+    if(d < bd){ bd = d; best = i; }
+  }
+  return best;
+}
+
+canvas.addEventListener('click', e=>{
+  if(!sim || !running) return;
+  const id = pickNode(e.clientX, e.clientY);
+  if(id < 0){ closeWho(); return; }
+  openWho(id);
+});
+
+canvas.addEventListener('mousemove', e=>{
+  if(!sim || !running){ hoverId = -1; return; }
+  hoverId = pickNode(e.clientX, e.clientY);
+  canvas.style.cursor = hoverId >= 0 ? 'pointer' : 'default';
+});
+canvas.addEventListener('mouseleave', ()=>{ hoverId = -1; });
+document.addEventListener('keydown', e=>{ if(e.key === 'Escape') closeWho(); });
+
+$('#who').addEventListener('click', e=>{
+  const b = e.target.closest('.who-act');
+  if(!b || b.disabled || selId < 0) return;
+  if(talksLeft <= 0 || sim.state[selId] === 3 || sim.state[selId] === 5) return;
+
+  talksLeft--;
+  const iv = { at: sim.tick, type: 'person', id: selId, done: false };
+  sim.interventions.push(iv);
+  applyTalk(sim, iv);
+
+  updateHint();
+  ctx.clearRect(0,0,W,H); drawEdges(); drawNodes(); updateUI();
+  openWho(selId);
+});
 
 $('#startBtn').addEventListener('click', ()=>{
-  runParams = makeParams(scene, role, emotion);
+  runParams = makeParams(scene, 'peer', emotion);
   baseline = runBaseline();
   sim = newSim();
+  talksLeft = TALKS;
+  closeWho();
 
   $('#act-intro').classList.add('hidden');
   $('#act-sandbox').classList.remove('hidden');
@@ -1051,98 +1084,49 @@ $('#startBtn').addEventListener('click', ()=>{
   running = true;
   acc = 0; lastTs = 0;
   $('#pauseBtn').textContent = '暂停';
-  $('#speedBtn').textContent = '2×';
-  speed = 1;
-  $$('.acts button').forEach(b=>{ b.disabled = false; });
+  updateHint();
   updateUI();
 });
 
 $('#pauseBtn').addEventListener('click', ()=>{
   paused = !paused;
   $('#pauseBtn').textContent = paused ? '继续' : '暂停';
-});
-$('#speedBtn').addEventListener('click', ()=>{
-  speed = speed === 1 ? 2 : 1;
-  $('#speedBtn').textContent = speed === 1 ? '2×' : '1×';
+  if(!paused) closeWho();
 });
 $('#resetBtn').addEventListener('click', ()=>{
   sim = newSim();
   ripples = [];
+  talksLeft = TALKS;
+  closeWho();
   running = true; paused = false; acc = 0; lastTs = 0;
   $('#pauseBtn').textContent = '暂停';
-  $$('.acts button').forEach(b=>{ b.disabled = false; });
+  updateHint();
   updateUI();
 });
 
-$$('.acts button').forEach(btn=>{
-  btn.addEventListener('click', ()=>{
-    if(btn.disabled) return;
-    const iv = { at: sim.tick, type: btn.dataset.iv, done: false };
-    sim.interventions.push(iv);
-    applyIntervention(sim, iv);
-    btn.disabled = true;
-  });
-});
-
-/* 时间轴：点击跳转（从头重放，已做的介入会按原时间点重演） */
+/* 时间轴：点一下跳回某个时刻重放，做过的说服按原来的时间重演 */
 $('#tlBar').addEventListener('click', e=>{
-  if(!sim || running === false) return;
+  if(!sim || !running) return;
   const r = e.currentTarget.getBoundingClientRect();
   const t = Math.round(clamp((e.clientX - r.left) / r.width, 0, 1) * CFG.TICKS);
-  const ivs = sim.interventions.map(iv=>({ at:iv.at, type:iv.type, done:false }));
+  const ivs = sim.interventions.map(iv=>({ at: iv.at, type: iv.type, id: iv.id, done: false }));
   sim = newSim();
   sim.interventions = ivs;
+  talksLeft = Math.max(0, TALKS - ivs.length);
   ripples = [];
+  closeWho();
   while(sim.tick < t && !sim.ended) step(sim);
+  updateHint();
   updateUI();
-});
-
-/* 悬停看理由 */
-$('#net').addEventListener('mousemove', e=>{
-  const r = canvas.getBoundingClientRect();
-  const mx = e.clientX - r.left, my = e.clientY - r.top;
-  let best = -1, bd = 14*14;
-  for(let i=0;i<CFG.N;i++){
-    const n = nodes[i];
-    const d = (n.x-mx)*(n.x-mx) + (n.y-my)*(n.y-my);
-    if(d < bd){ bd = d; best = i; }
-  }
-  hoverId = best;
-  const tip = $('#tip');
-  if(best < 0){
-    tip.classList.add('hidden');
-    return;
-  }
-  const n = nodes[best];
-  const st = sim.state[best];
-  const label = st === 2 ? '转发者'
-    : st === 4 ? '转发过，已经冷了'
-    : st === 3 ? '已澄清'
-    : st === 1 ? '看到了，没转'
-    : '还没看到';
-  const time = sim.sharedAt[best] >= 0
-    ? '第 ' + (sim.sharedAt[best]/CFG.TICKS*CFG.HOURS).toFixed(1) + ' 小时转发'
-    : label;
-  const quote = sim.reason[best] || '（没留下记录）';
-  tip.innerHTML =
-    '<b>' + n.persona.name + '，' + label + '</b>' +
-    (st === 2 ? '<div class="q">「' + quote + '」</div>' : '') +
-    '<div class="m">' + time + '，熟人里 ' + Math.round(neighborShareRatio(sim,best)*100) + '% 已转</div>';
-  tip.classList.remove('hidden');
-  const tw = 280, th = 100;
-  tip.style.left = clamp(mx + 16, 8, W - tw - 8) + 'px';
-  tip.style.top  = clamp(my + 16, 8, H - th - 8) + 'px';
-});
-$('#net').addEventListener('mouseleave', ()=>{
-  hoverId = -1;
-  $('#tip').classList.add('hidden');
+  if(sim.tick >= CFG.TICKS || sim.ended) finish();
 });
 
 /* ---------- 病历卡 ---------- */
 function finish(){
   running = false;
+  closeWho();
   let reach = 0;
-  for(let i=0;i<CFG.N;i++) if(sim.state[i] >= 1) reach++;
+  for(let i=0;i<CFG.N;i++) if(isAware(sim.state[i])) reach++;
   const r = {
     reached: reach,
     shares: sim.shares,
@@ -1150,7 +1134,7 @@ function finish(){
     peakHour: sim.peakTick / CFG.TICKS * CFG.HOURS,
     ring: sim.ring,
     base: baseline,
-    interventions: sim.interventions.filter(i=>i.done).length,
+    talks: sim.interventions.filter(i=>i.done).length,
     firstIvHour: sim.interventions.length ? sim.interventions[0].at / CFG.TICKS * CFG.HOURS : null
   };
   showReport(r);
@@ -1177,28 +1161,21 @@ function showReport(r){
   });
   $('#vBase').textContent = r.base.reached;
   $('#vMine').textContent = r.reached;
-  $('#labMine').textContent = r.interventions ? '你澄清之后' : '你（没澄清）';
+  $('#labMine').textContent = r.talks ? '你说清楚之后' : '你没跟任何人说';
 
-  const adv = [];
-  if(r.interventions === 0){
-    adv.push('十二小时里，这条消息被 ' + pct + '% 的人看到。转得最凶的时候是第 ' + r.peakHour.toFixed(1) + ' 小时。');
-    adv.push('你一次都没澄清。最早转发的那几十个人，基本决定了它最后长什么样。');
-  } else {
-    adv.push('你在第 ' + r.firstIvHour.toFixed(1) + ' 小时澄清了第一次，' +
+  $('#rpLine').textContent = r.talks
+    ? '你在第 ' + r.firstIvHour.toFixed(1) + ' 小时开口，一共跟 ' + r.talks + ' 个人说清楚，' +
       (r.firstIvHour < r.peakHour
-        ? '比转发高峰早了 ' + (r.peakHour - r.firstIvHour).toFixed(1) + ' 小时。'
-        : '比转发高峰晚了 ' + (r.firstIvHour - r.peakHour).toFixed(1) + ' 小时。'));
-    adv.push('完全不管会有 ' + r.base.reached + ' 人看到。你说了那一句之后，停在 ' + r.reached + ' 人。');
-  }
-  adv.push('多数消息停下来，是因为没人再往下接了。下次看到没出处的东西，在群里问一句出处，通常就够用。');
-  $('#rpAdvice').innerHTML = adv.map(t=>'<li>' + t + '</li>').join('');
+        ? '比转发最凶的时候早了 ' + (r.peakHour - r.firstIvHour).toFixed(1) + ' 小时。'
+        : '转发最凶的时候是第 ' + r.peakHour.toFixed(1) + ' 小时，你晚了 ' + (r.firstIvHour - r.peakHour).toFixed(1) + ' 小时。')
+    : '转发最凶的时候是第 ' + r.peakHour.toFixed(1) + ' 小时。那十二小时里，你一句话都没说。';
 
   drawCard(r);
 }
 
 /* ---------- 分享卡 ---------- */
 function drawCard(r){
-  const Wc = 1080, Hc = 1420;
+  const Wc = 1080, Hc = 1000;
   const c = document.createElement('canvas');
   c.width = Wc; c.height = Hc;
   const g = c.getContext('2d');
@@ -1218,21 +1195,6 @@ function drawCard(r){
     g.beginPath(); g.moveTo(0,y); g.lineTo(Wc,y); g.stroke();
   }
 
-  // 右上角归档章
-  g.save();
-  g.translate(Wc-pad-96, pad-8);
-  g.rotate(-0.055);
-  g.strokeStyle = SEAL; g.lineWidth = 2.5;
-  g.strokeRect(0,0,190,66);
-  g.fillStyle = SEAL;
-  g.font = '500 22px ' + F;
-  g.textAlign = 'center';
-  g.fillText('数智新技艺', 95, 30);
-  g.font = '400 15px ' + F;
-  g.fillText('智能体应用', 95, 54);
-  g.textAlign = 'left';
-  g.restore();
-
   g.fillStyle = SEAL;
   g.font = '500 20px ' + F;
   g.fillText('传 播 病 历 卡', pad, pad - 26);
@@ -1244,10 +1206,6 @@ function drawCard(r){
   g.strokeStyle = 'rgba(28,33,29,0.3)';
   g.beginPath(); g.moveTo(pad, pad+92); g.lineTo(Wc-pad, pad+92); g.stroke();
 
-  g.fillStyle = SOFT;
-  g.font = '23px ' + F;
-  g.fillText('覆盖 ' + r.reached + ' / 600 人　　转发 ' + r.shares + ' 次　　同时在转 ' + r.peak, pad, pad + 132);
-
   // 四个数字，只有细线分隔
   const stats = [
     ['看到了', r.reached + ''],
@@ -1255,7 +1213,7 @@ function drawCard(r){
     ['同时在转', r.peak + ''],
     ['传了几圈', r.ring + '']
   ];
-  const sy = pad + 176, bh = 150, bw = (Wc - pad*2 - 3*36) / 4;
+  const sy = pad + 142, bh = 150, bw = (Wc - pad*2 - 3*36) / 4;
   stats.forEach((s,i)=>{
     const x = pad + i*(bw+36);
     g.strokeStyle = 'rgba(28,33,29,0.16)';
@@ -1272,7 +1230,7 @@ function drawCard(r){
   const barW = Wc - pad*2 - 250;
   const rows = [
     ['如果不管它', r.base.reached, '#B4B8AE'],
-    [r.interventions ? '你澄清之后' : '你（没澄清）', r.reached, SEAL]
+    [r.talks ? '你说清楚之后' : '你没跟任何人说', r.reached, SEAL]
   ];
   rows.forEach((row,i)=>{
     const y = by + i*72;
@@ -1293,28 +1251,23 @@ function drawCard(r){
 
   const pct = Math.round(r.reached / CFG.N * 100);
   const lines = [];
-  if(r.interventions === 0){
-    lines.push('一次澄清都没有。');
+  if(r.talks === 0){
+    lines.push('一句解释都没有。');
     lines.push('十二小时里，' + pct + '% 的人看到了它，');
     lines.push('转得最凶的时候是第 ' + r.peakHour.toFixed(1) + ' 小时。');
   } else {
-    lines.push('第 ' + r.firstIvHour.toFixed(1) + ' 小时，你澄清了一次。');
+    lines.push('第 ' + r.firstIvHour.toFixed(1) + ' 小时，你找了 ' + r.talks + ' 个人说清楚。');
     lines.push('如果不管它，会有 ' + r.base.reached + ' 人看到；');
     lines.push('最后停在 ' + r.reached + ' 人。');
   }
   g.fillStyle = INK; g.font = '31px ' + FS;
   lines.forEach((t,i)=> g.fillText(t, pad, ty + 64 + i*50));
 
-  g.fillStyle = SOFT; g.font = '23px ' + F;
-  wrapText(g, '一个人转一次不算什么。六百个人各转一次，就是上面这张图。',
-    pad, ty + 244, Wc-pad*2, 38);
-
   // 页脚
   g.strokeStyle = 'rgba(28,33,29,0.3)';
   g.beginPath(); g.moveTo(pad, Hc-156); g.lineTo(Wc-pad, Hc-156); g.stroke();
   g.fillStyle = FAINT; g.font = '20px ' + F;
   g.fillText('《' + window.META.title + '》　' + window.META.subtitle, pad, Hc-108);
-  g.fillText(window.META.event, pad, Hc-74);
   if(window.META.author){
     g.fillStyle = SOFT;
     g.textAlign = 'right';
@@ -1335,17 +1288,6 @@ function roundRect(g,x,y,w,h,r){
   g.arcTo(x,y+h,x,y,r);
   g.arcTo(x,y,x+w,y,r);
   g.closePath();
-}
-function wrapText(g, text, x, y, maxW, lh){
-  let line = '', yy = y;
-  for(const ch of text){
-    const test = line + ch;
-    if(g.measureText(test).width > maxW && line){
-      g.fillText(line, x, yy);
-      line = ch; yy += lh;
-    } else line = test;
-  }
-  g.fillText(line, x, yy);
 }
 
 $('#saveCardBtn').addEventListener('click', ()=>{
