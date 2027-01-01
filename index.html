@@ -11,7 +11,7 @@
   window.META = {
     title: '一条消息的十二小时',
     subtitle: '多智能体传播沙盘',
-    author: '',            // 填你的名字
+    author: '张子睿',
     college: '设计学院'
   };
 </script>
@@ -164,6 +164,13 @@
   .track i.mine{background:#A6302C}
   .bar-row em{width:36px;text-align:right;font-style:normal;font-variant-numeric:tabular-nums}
   .rpLine{margin-top:20px;font-size:13.5px;line-height:1.95;color:#4A5048;padding-left:16px;border-left:2px solid rgba(166,48,44,.5)}
+  .sh-box{margin-top:22px;padding-top:14px;border-top:1px solid rgba(28,33,29,.22);max-width:34em}
+  .sh-title{font-size:11.5px;letter-spacing:.06em;color:#7A7F75;margin-bottom:8px}
+  .sh-row{display:flex;justify-content:space-between;align-items:baseline;gap:16px;padding:6px 0;border-bottom:1px solid rgba(28,33,29,.09);font-size:13px}
+  .sh-row span{color:#4A5048}
+  .sh-row b{font-weight:500;font-variant-numeric:tabular-nums;color:#1C211D;white-space:nowrap}
+  .sh-row b.neg{color:#A6302C}
+  .sh-foot{margin:10px 0 0;font-size:12px;line-height:1.8;color:#7A7F75}
   .rpNote{margin-top:12px;font-size:11.5px;line-height:1.8;color:#7A7F75;max-width:30em}
   .report-actions{display:flex;gap:12px;margin-top:30px;flex-wrap:wrap}
   .report-actions .primary{margin-top:0;width:auto;padding:14px 26px}
@@ -258,6 +265,11 @@
         </div>
         <p class="rpNote" id="rpNote"></p>
         <p class="rpLine" id="rpLine"></p>
+        <div class="sh-box hidden" id="shBox">
+          <div class="sh-title">每一次开口，单算一笔账</div>
+          <div id="shList"></div>
+          <p class="sh-foot" id="shFoot"></p>
+        </div>
         <div class="report-actions">
           <button id="saveCardBtn" class="primary">保存这张卡</button>
           <button id="againBtn" class="ghost">换一条消息再来</button>
@@ -746,7 +758,9 @@ function glow(rgb, size){
 const SPR_RUMOR = glow('255,90,71', 42);
 const SPR_TRUTH = glow('78,210,240', 40);
 
+let quietSim = false;
 function addRipple(x,y,kind){
+  if(quietSim) return;
   ripples.push({ x, y, kind, at: performance.now() });
   if(ripples.length > 260) ripples.shift();
 }
@@ -1148,11 +1162,66 @@ $('#tlBar').addEventListener('click', e=>{
 });
 
 /* ---------- 病历卡 ---------- */
+function runSilent(ivList){
+  quietSim = true;
+  try{
+    const s = newSim();
+    s.interventions = ivList.map(iv=>({ at:iv.at, type:iv.type, id:iv.id, done:false }));
+    for(let i=0;i<CFG.TICKS && !s.ended;i++) step(s);
+    let reach = 0;
+    for(let i=0;i<CFG.N;i++) if(isAware(s.state[i])) reach++;
+    return reach;
+  } finally {
+    quietSim = false;
+  }
+}
+
+/* Shapley 值分摊：枚举每一次开口在各种组合里的边际效果再取平均。
+   各项之和严格等于总差额；相互作用的那部分也按规则摊进每一行。 */
+function attributeTalks(ivList, baseReached, finalReached){
+  const n = ivList.length;
+  const fact = k => k <= 1 ? 1 : k * fact(k-1);
+  const cache = new Map([['', baseReached]]);
+  const v = indices => {
+    const key = indices.slice().sort((a,b)=>a-b).join(',');
+    if(!cache.has(key)){
+      cache.set(key, indices.length === n ? finalReached : runSilent(indices.map(j=>ivList[j])));
+    }
+    return cache.get(key);
+  };
+  const raw = [];
+  for(let j=0;j<n;j++){
+    let s = 0;
+    for(let mask=0; mask<(1<<n); mask++){
+      if(mask & (1<<j)) continue;
+      const sub = [];
+      for(let k=0;k<n;k++) if(mask & (1<<k)) sub.push(k);
+      const w = fact(sub.length) * fact(n - sub.length - 1) / fact(n);
+      s += w * (v(sub) - v(sub.concat([j])));
+    }
+    raw.push(s);
+  }
+  const total = baseReached - finalReached;
+  const ints = raw.map(x=>Math.round(x));
+  let idx = 0;
+  for(let i=1;i<n;i++) if(Math.abs(raw[i]) > Math.abs(raw[idx])) idx = i;
+  ints[idx] += total - ints.reduce((a,b)=>a+b,0);
+  return {
+    total,
+    items: ivList.map((iv, i)=>({
+      hour: iv.at / CFG.TICKS * CFG.HOURS,
+      name: nodes[iv.id].persona.name,
+      save: ints[i]
+    }))
+  };
+}
+
 function finish(){
   running = false;
   closeWho();
   let reach = 0;
   for(let i=0;i<CFG.N;i++) if(isAware(sim.state[i])) reach++;
+  const doneIvs = sim.interventions.filter(i=>i.done).slice().sort((a,b)=>a.at-b.at);
   const r = {
     reached: reach,
     shares: sim.shares,
@@ -1160,8 +1229,9 @@ function finish(){
     peakHour: sim.peakTick / CFG.TICKS * CFG.HOURS,
     ring: sim.ring,
     base: baseline,
-    talks: sim.interventions.filter(i=>i.done).length,
-    firstIvHour: sim.interventions.length ? sim.interventions[0].at / CFG.TICKS * CFG.HOURS : null
+    talks: doneIvs.length,
+    firstIvHour: sim.interventions.length ? sim.interventions[0].at / CFG.TICKS * CFG.HOURS : null,
+    shapley: doneIvs.length >= 2 ? attributeTalks(doneIvs, baseline.reached, reach) : null
   };
   showReport(r);
 }
@@ -1195,11 +1265,22 @@ function showReport(r){
     : '';
 
   $('#rpLine').textContent = r.talks
-    ? '你在第 ' + r.firstIvHour.toFixed(1) + ' 小时开口，一共跟 ' + r.talks + ' 个人说清楚，' +
+    ? '你在第 ' + r.firstIvHour.toFixed(1) + ' 小时第一次开口，一共找了 ' + r.talks + ' 个人，' +
       (r.firstIvHour < r.peakHour
         ? '比转发最凶的时候早了 ' + (r.peakHour - r.firstIvHour).toFixed(1) + ' 小时。'
         : '转发最凶的时候是第 ' + r.peakHour.toFixed(1) + ' 小时，你晚了 ' + (r.firstIvHour - r.peakHour).toFixed(1) + ' 小时。')
     : '转发最凶的时候是第 ' + r.peakHour.toFixed(1) + ' 小时。那十二小时里，你一句话都没说。';
+
+  $('#shBox').classList.toggle('hidden', !r.shapley);
+  if(r.shapley){
+    $('#shList').innerHTML = r.shapley.items.map(it=>{
+      const txt = it.save > 0 ? `少传 ${it.save} 人` : it.save < 0 ? `反而多传 ${-it.save} 人` : '对总数没影响';
+      return `<div class="sh-row"><span>${it.hour.toFixed(1)} 小时找「${it.name}」</span><b class="${it.save < 0 ? 'neg' : ''}">${txt}</b></div>`;
+    }).join('');
+    const t = r.shapley.total;
+    const line1 = t > 0 ? `几行加起来正好少传 ${t} 人。` : t < 0 ? `几行加起来反而多传 ${-t} 人。` : '几行互相抵消，合起来对总数没影响。';
+    $('#shFoot').textContent = line1 + '几次开口会互相影响，这部分已经摊进了各行的数字。';
+  }
 
   drawCard(r);
 }
@@ -1287,7 +1368,7 @@ function drawCard(r){
     lines.push('十二小时里，' + pct + '% 的人看到了它，');
     lines.push('转得最凶的时候是第 ' + r.peakHour.toFixed(1) + ' 小时。');
   } else {
-    lines.push('第 ' + r.firstIvHour.toFixed(1) + ' 小时，你找了 ' + r.talks + ' 个人说清楚。');
+    lines.push('第 ' + r.firstIvHour.toFixed(1) + ' 小时第一次开口，一共找了 ' + r.talks + ' 个人。');
     lines.push('如果不管它，会有 ' + r.base.reached + ' 人看到；');
     lines.push('最后停在 ' + r.reached + ' 人。');
   }
