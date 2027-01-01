@@ -217,7 +217,7 @@
         </div>
       </div>
 
-      <p class="footnote">六百个人各自做判断，没有调用大模型。这是规则推演，不是预测；同一句话每次跑出来一样，换一组随机数结果会变。</p>
+      <p class="footnote">六百个人各自做判断，没有调用大模型。结果是规则推演，不是预测：同一句话每次跑出来一样，换一组随机数就会变。</p>
     </div>
   </section>
 
@@ -1191,7 +1191,7 @@ function showReport(r){
 
   const ens = ENSEMBLE[scene + '|' + emotion];
   $('#rpNote').textContent = ens
-    ? '这是单次推演。同一张网络、同一句话，换 30 组随机数重跑，看到的人数在 ' + ens.min + ' 到 ' + ens.max + ' 之间，平均 ' + ens.mean + ' 人。'
+    ? '当前结果来自单次推演。同一张网络、同一句话换 30 组随机数重跑，看到的人数在 ' + ens.min + ' 到 ' + ens.max + ' 人之间，平均 ' + ens.mean + ' 人。'
     : '';
 
   $('#rpLine').textContent = r.talks
