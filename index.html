@@ -164,13 +164,28 @@
   .track i.mine{background:#A6302C}
   .bar-row em{width:36px;text-align:right;font-style:normal;font-variant-numeric:tabular-nums}
   .rpLine{margin-top:20px;font-size:13.5px;line-height:1.95;color:#4A5048;padding-left:16px;border-left:2px solid rgba(166,48,44,.5)}
-  .sh-box{margin-top:22px;padding-top:14px;border-top:1px solid rgba(28,33,29,.22);max-width:34em}
-  .sh-title{font-size:11.5px;letter-spacing:.06em;color:#7A7F75;margin-bottom:8px}
-  .sh-row{display:flex;justify-content:space-between;align-items:baseline;gap:16px;padding:6px 0;border-bottom:1px solid rgba(28,33,29,.09);font-size:13px}
+  .sh-box{margin-top:22px;padding-top:14px;border-top:1px solid rgba(28,33,29,.22);max-width:36em}
+  .sh-title{display:flex;justify-content:space-between;align-items:baseline;gap:12px;font-size:13px;color:#1C211D;margin-bottom:4px}
+  .sh-title small{font-size:11px;color:#8A8F85}
+  .sh-sub{font-size:11.5px;color:#8A8F85;margin:0 0 8px;line-height:1.6}
+  .sh-diff{display:none;margin:8px 0 10px;padding:8px 12px;background:rgba(166,48,44,.06);border-left:2px solid #A6302C;font-size:13px;line-height:1.7;color:#1C211D}
+  .sh-diff.show{display:block}
+  .sh-row{display:flex;justify-content:space-between;align-items:center;gap:14px;padding:7px 0;border-bottom:1px solid rgba(28,33,29,.09);font-size:13px}
   .sh-row span{color:#4A5048}
+  .sh-right{display:flex;align-items:center;gap:12px}
   .sh-row b{font-weight:500;font-variant-numeric:tabular-nums;color:#1C211D;white-space:nowrap}
   .sh-row b.neg{color:#A6302C}
+  .sh-row.off span{text-decoration:line-through;color:#9A9F94}
+  .sh-row.off b{color:#9A9F94;font-weight:400}
+  .sh-tog{flex:none;background:none;border:1px solid rgba(28,33,29,.24);color:#7A7F75;font-family:inherit;font-size:11px;padding:2px 9px;cursor:pointer}
+  .sh-tog:hover{border-color:#1C211D;color:#1C211D}
   .sh-foot{margin:10px 0 0;font-size:12px;line-height:1.8;color:#7A7F75}
+  .sh-actions{display:none;gap:10px;margin-top:12px;flex-wrap:wrap}
+  .sh-actions.show{display:flex}
+  .sh-actions button{font-family:inherit;font-size:12.5px;padding:8px 15px;cursor:pointer;background:#1C211D;color:#F1EDE3;border:1px solid #1C211D}
+  .sh-actions button:hover{background:#A6302C;border-color:#A6302C}
+  .sh-actions button.ghost{background:transparent;color:#4A5048;border-color:rgba(28,33,29,.35)}
+  .sh-actions button.ghost:hover{background:transparent;border-color:#1C211D;color:#1C211D}
   .rpNote{margin-top:12px;font-size:11.5px;line-height:1.8;color:#7A7F75;max-width:30em}
   .report-actions{display:flex;gap:12px;margin-top:30px;flex-wrap:wrap}
   .report-actions .primary{margin-top:0;width:auto;padding:14px 26px}
@@ -266,9 +281,15 @@
         <p class="rpNote" id="rpNote"></p>
         <p class="rpLine" id="rpLine"></p>
         <div class="sh-box hidden" id="shBox">
-          <div class="sh-title">每一次开口，单算一笔账</div>
+          <div class="sh-title"><span>每一次开口，单算一笔账</span><small>点“拿掉”可以试：少了这次会怎样</small></div>
+          <p class="sh-sub">每行数字是相对“不管它”省下的，几行加起来等于总差额。</p>
+          <div class="sh-diff" id="shDiff"></div>
           <div id="shList"></div>
           <p class="sh-foot" id="shFoot"></p>
+          <div class="sh-actions" id="shActions">
+            <button id="shReplay">照现在的方案重播一遍</button>
+            <button id="shReset" class="ghost">把拿掉的都放回来</button>
+          </div>
         </div>
         <div class="report-actions">
           <button id="saveCardBtn" class="primary">保存这张卡</button>
@@ -1162,7 +1183,7 @@ $('#tlBar').addEventListener('click', e=>{
 });
 
 /* ---------- 病历卡 ---------- */
-function runSilent(ivList){
+function runSilentStats(ivList){
   quietSim = true;
   try{
     const s = newSim();
@@ -1170,7 +1191,7 @@ function runSilent(ivList){
     for(let i=0;i<CFG.TICKS && !s.ended;i++) step(s);
     let reach = 0;
     for(let i=0;i<CFG.N;i++) if(isAware(s.state[i])) reach++;
-    return reach;
+    return { reach, shares: s.shares, peak: s.peak };
   } finally {
     quietSim = false;
   }
@@ -1185,7 +1206,7 @@ function attributeTalks(ivList, baseReached, finalReached){
   const v = indices => {
     const key = indices.slice().sort((a,b)=>a-b).join(',');
     if(!cache.has(key)){
-      cache.set(key, indices.length === n ? finalReached : runSilent(indices.map(j=>ivList[j])));
+      cache.set(key, indices.length === n ? finalReached : runSilentStats(indices.map(j=>ivList[j])).reach);
     }
     return cache.get(key);
   };
@@ -1230,8 +1251,8 @@ function finish(){
     ring: sim.ring,
     base: baseline,
     talks: doneIvs.length,
-    firstIvHour: sim.interventions.length ? sim.interventions[0].at / CFG.TICKS * CFG.HOURS : null,
-    shapley: doneIvs.length >= 2 ? attributeTalks(doneIvs, baseline.reached, reach) : null
+    firstIvHour: doneIvs.length ? doneIvs[0].at / CFG.TICKS * CFG.HOURS : null,
+    talkList: doneIvs.map(iv=>({ at:iv.at, type:iv.type, id:iv.id }))
   };
   showReport(r);
 }
@@ -1257,7 +1278,7 @@ function showReport(r){
   });
   $('#vBase').textContent = r.base.reached;
   $('#vMine').textContent = r.reached;
-  $('#labMine').textContent = r.talks ? '你说清楚之后' : '你没跟任何人说';
+  $('#labMine').textContent = r.talks ? '你找过他们之后' : '你没跟任何人说';
 
   const ens = ENSEMBLE[scene + '|' + emotion];
   $('#rpNote').textContent = ens
@@ -1271,19 +1292,114 @@ function showReport(r){
         : '转发最凶的时候是第 ' + r.peakHour.toFixed(1) + ' 小时，你晚了 ' + (r.firstIvHour - r.peakHour).toFixed(1) + ' 小时。')
     : '转发最凶的时候是第 ' + r.peakHour.toFixed(1) + ' 小时。那十二小时里，你一句话都没说。';
 
-  $('#shBox').classList.toggle('hidden', !r.shapley);
-  if(r.shapley){
-    $('#shList').innerHTML = r.shapley.items.map(it=>{
-      const txt = it.save > 0 ? `少传 ${it.save} 人` : it.save < 0 ? `反而多传 ${-it.save} 人` : '对总数没影响';
-      return `<div class="sh-row"><span>${it.hour.toFixed(1)} 小时找「${it.name}」</span><b class="${it.save < 0 ? 'neg' : ''}">${txt}</b></div>`;
-    }).join('');
-    const t = r.shapley.total;
-    const line1 = t > 0 ? `几行加起来正好少传 ${t} 人。` : t < 0 ? `几行加起来反而多传 ${-t} 人。` : '几行互相抵消，合起来对总数没影响。';
-    $('#shFoot').textContent = line1 + '几次开口会互相影响，这部分已经摊进了各行的数字。';
+  lastR = r;
+  shRemoved = r.talkList.map(()=>false);
+  updateShBox();
+}
+
+let lastR = null;
+let shRemoved = [];
+
+function fmtSave(n){
+  return n > 0 ? `少传 ${n} 人` : n < 0 ? `反而多传 ${-n} 人` : '对总数没影响';
+}
+
+function updateShBox(){
+  const boxEl = $('#shBox');
+  if(!lastR || lastR.talkList.length < 2){
+    boxEl.classList.add('hidden');
+    return;
+  }
+  boxEl.classList.remove('hidden');
+  const list = lastR.talkList;
+  const removedCount = shRemoved.filter(Boolean).length;
+  const byOrig = {};
+  let curStats = { reach: lastR.reached, shares: lastR.shares, peak: lastR.peak };
+  let leftCount = list.length;
+  let firstAt = list[0].at;
+
+  if(removedCount === 0){
+    const sh = attributeTalks(list, lastR.base.reached, lastR.reached);
+    sh.items.forEach((it, i)=>{ byOrig[i] = it.save; });
+  }else{
+    const keptIdx = [];
+    const kept = [];
+    list.forEach((iv, i)=>{ if(!shRemoved[i]){ keptIdx.push(i); kept.push(iv); } });
+    leftCount = kept.length;
+    if(leftCount) firstAt = kept[0].at;
+    curStats = runSilentStats(kept);
+    const subReach = curStats.reach;
+    if(kept.length === 1){
+      byOrig[keptIdx[0]] = lastR.base.reached - subReach;
+    }else if(kept.length >= 2){
+      attributeTalks(kept, lastR.base.reached, subReach).items.forEach((it, k)=>{ byOrig[keptIdx[k]] = it.save; });
+    }
+    const diff = lastR.reached - subReach;
+    const cmp = diff > 0 ? `比刚才全做还少 ${diff} 人` : diff < 0 ? `比刚才全做多 ${-diff} 人` : '跟刚才全做的人数一样';
+    $('#shDiff').innerHTML = kept.length
+      ? `现在只留这 ${kept.length} 次，会有 <b>${subReach}</b> 人看到，${cmp}（刚才全做是 ${lastR.reached} 人）。`
+      : `三次全拿掉了，会有 <b>${subReach}</b> 人看到，跟“不管它”完全一样。`;
   }
 
-  drawCard(r);
+  $('#rpReach').textContent = curStats.reach;
+  $('#rpShare').textContent = curStats.shares;
+  $('#rpPeak').textContent = curStats.peak;
+  $('#rpTitle').textContent = curStats.reach < 12 ? '这条消息没走出第一圈' : '全校 ' + Math.round(curStats.reach / CFG.N * 100) + '% 的人看到了';
+  const mx = Math.max(curStats.reach, lastR.base.reached, 1);
+  $('#barBase').style.width = (lastR.base.reached / mx * 100) + '%';
+  $('#barMine').style.width = (curStats.reach / mx * 100) + '%';
+  $('#vMine').textContent = curStats.reach;
+  $('#labMine').textContent = removedCount ? '只留剩下的方案' : (lastR.talks ? '你找过他们之后' : '你没跟任何人说');
+  $('#rpLine').classList.toggle('hidden', removedCount > 0);
+
+  $('#shDiff').classList.toggle('show', removedCount > 0);
+  $('#shActions').classList.toggle('show', removedCount > 0);
+  $('#shList').innerHTML = list.map((iv, i)=>{
+    const off = shRemoved[i];
+    const txt = off ? '这次已拿掉' : fmtSave(byOrig[i]);
+    return `<div class="sh-row${off ? ' off' : ''}"><span>${(iv.at / CFG.TICKS * CFG.HOURS).toFixed(1)} 小时找「${nodes[iv.id].persona.name}」</span><div class="sh-right"><b>${txt}</b><button class="sh-tog" data-i="${i}">${off ? '放回' : '拿掉'}</button></div></div>`;
+  }).join('');
+
+  $('#shFoot').textContent = removedCount === 0
+    ? '几次开口会互相影响，上面已经把互相影响的部分摊进了各行的数字。'
+    : leftCount === 0
+      ? '把三次都拿掉，就是不干预时的结果。'
+      : '留下的几次合起来算，互相影响的部分会重新摊到这几行里，加起来正好是现在省下的总数。';
+
+  drawCard({
+    ...lastR,
+    reached: curStats.reach, shares: curStats.shares, peak: curStats.peak,
+    talks: leftCount,
+    firstIvHour: leftCount ? firstAt / CFG.TICKS * CFG.HOURS : null
+  });
 }
+
+$('#shList').addEventListener('click', e=>{
+  const b = e.target.closest('.sh-tog');
+  if(!b || !lastR) return;
+  shRemoved[Number(b.dataset.i)] = !shRemoved[Number(b.dataset.i)];
+  updateShBox();
+});
+$('#shReset').addEventListener('click', ()=>{
+  shRemoved = shRemoved.map(()=>false);
+  updateShBox();
+});
+$('#shReplay').addEventListener('click', ()=>{
+  if(!lastR) return;
+  const ivs = lastR.talkList.filter((_, i)=>!shRemoved[i]);
+  $('#act-report').classList.add('hidden');
+  $('#act-sandbox').classList.remove('hidden');
+  sim = newSim();
+  sim.interventions = ivs.map(iv=>({ at:iv.at, type:iv.type, id:iv.id, done:false }));
+  talksLeft = Math.max(0, TALKS - ivs.length);
+  ripples = [];
+  closeWho();
+  resize();
+  paused = false; running = true; acc = 0; lastTs = 0;
+  $('#pauseBtn').textContent = '暂停';
+  updateHint();
+  updateUI();
+});
 
 /* ---------- 分享卡 ---------- */
 function drawCard(r){
@@ -1342,7 +1458,7 @@ function drawCard(r){
   const barW = Wc - pad*2 - 250;
   const rows = [
     ['如果不管它', r.base.reached, '#B4B8AE'],
-    [r.talks ? '你说清楚之后' : '你没跟任何人说', r.reached, SEAL]
+    [r.talks ? '你找过他们之后' : '你没跟任何人说', r.reached, SEAL]
   ];
   rows.forEach((row,i)=>{
     const y = by + i*72;
@@ -1364,7 +1480,7 @@ function drawCard(r){
   const pct = Math.round(r.reached / CFG.N * 100);
   const lines = [];
   if(r.talks === 0){
-    lines.push('一句解释都没有。');
+    lines.push('你一句话也没说。');
     lines.push('十二小时里，' + pct + '% 的人看到了它，');
     lines.push('转得最凶的时候是第 ' + r.peakHour.toFixed(1) + ' 小时。');
   } else {
