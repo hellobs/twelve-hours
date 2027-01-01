@@ -1,0 +1,473 @@
+{
+  "meta": {
+    "seed": 20270223,
+    "ticks": 240,
+    "hours": 12,
+    "spreadSeedsEnsemble": "BASE + k*1013, k=0..29"
+  },
+  "fidelity": {
+    "defaultBaseReach": 346,
+    "defaultThreeTalkReach": 343,
+    "dropFirstTalkReach": 322
+  },
+  "classicComparison": {
+    "note": "IC 用活边图可达集；LT 用不可逆单调阈值更新，入边权重 1/deg(i)。干预方式为封禁度数最高节点，保证单调性成立。",
+    "ABM_fixed30": {
+      "mean": 249.4,
+      "sd": 142.9,
+      "min": 38,
+      "max": 487,
+      "ci95": 51.1
+    },
+    "IC": {
+      "params": "p=0.13（同一初始班群）",
+      "fixed30": {
+        "mean": 252.8,
+        "sd": 37,
+        "min": 190,
+        "max": 318,
+        "ci95": 13.2
+      },
+      "hubBlocked100": {
+        "meanReduce": 7.4,
+        "backfireCount": 0
+      }
+    },
+    "LT": {
+      "params": "thetaMax=0.76，初始随机 2 个节点",
+      "fixed30": {
+        "mean": 344.2,
+        "sd": 291.2,
+        "min": 2,
+        "max": 600,
+        "ci95": 104.2
+      },
+      "hubRemoved100": {
+        "meanReduce": 1.42,
+        "backfireCount": 0
+      }
+    }
+  },
+  "backfire": {
+    "hubTalkTick20_100": {
+      "N": 100,
+      "meanDiff": 32.76,
+      "ci95": 11.49,
+      "reduce": 73,
+      "unchanged": 23,
+      "backfire": 4,
+      "backfirePct": 4,
+      "maxReverse": 133
+    },
+    "top3Hubs_100": {
+      "N": 100,
+      "meanDiff": 60.13,
+      "ci95": 12.93,
+      "reduce": 82,
+      "unchanged": 16,
+      "backfire": 2,
+      "backfirePct": 2,
+      "maxReverse": 76
+    },
+    "hubLateTick160_100": {
+      "N": 100,
+      "meanDiff": 1.33,
+      "ci95": 1.73,
+      "reduce": 7,
+      "unchanged": 93,
+      "backfire": 0,
+      "backfirePct": 0,
+      "maxReverse": 0
+    },
+    "detTargetHub1_100": {
+      "N": 100,
+      "meanDiff": 33.12,
+      "ci95": 12.2,
+      "reduce": 75,
+      "unchanged": 19,
+      "backfire": 6,
+      "backfirePct": 6,
+      "maxReverse": 133
+    },
+    "detTargetTop3_100": {
+      "N": 100,
+      "meanDiff": 65.59,
+      "ci95": 13.84,
+      "reduce": 83,
+      "unchanged": 16,
+      "backfire": 1,
+      "backfirePct": 1,
+      "maxReverse": 76
+    },
+    "phaseGrid": [
+      {
+        "wConf": 0,
+        "K": 3,
+        "KValue": 3,
+        "meanDiff": 1.6,
+        "ci95": 1.4,
+        "reduce": 9,
+        "unchanged": 21,
+        "backfire": 0
+      },
+      {
+        "wConf": 0,
+        "K": 5,
+        "KValue": 5,
+        "meanDiff": 10.4,
+        "ci95": 7.8,
+        "reduce": 17,
+        "unchanged": 13,
+        "backfire": 0
+      },
+      {
+        "wConf": 0,
+        "K": 7,
+        "KValue": 7,
+        "meanDiff": 23,
+        "ci95": 16.3,
+        "reduce": 18,
+        "unchanged": 12,
+        "backfire": 0
+      },
+      {
+        "wConf": 0,
+        "K": 10,
+        "KValue": 10,
+        "meanDiff": 26.4,
+        "ci95": 13.1,
+        "reduce": 20,
+        "unchanged": 10,
+        "backfire": 0
+      },
+      {
+        "wConf": 0,
+        "K": 15,
+        "KValue": 15,
+        "meanDiff": 29.5,
+        "ci95": 13.9,
+        "reduce": 22,
+        "unchanged": 8,
+        "backfire": 0
+      },
+      {
+        "wConf": 0,
+        "K": "无上限",
+        "KValue": 999,
+        "meanDiff": 36.2,
+        "ci95": 15.4,
+        "reduce": 22,
+        "unchanged": 8,
+        "backfire": 0
+      },
+      {
+        "wConf": 0.1,
+        "K": 3,
+        "KValue": 3,
+        "meanDiff": 7.4,
+        "ci95": 8.7,
+        "reduce": 10,
+        "unchanged": 20,
+        "backfire": 0
+      },
+      {
+        "wConf": 0.1,
+        "K": 5,
+        "KValue": 5,
+        "meanDiff": 13.1,
+        "ci95": 8.7,
+        "reduce": 18,
+        "unchanged": 12,
+        "backfire": 0
+      },
+      {
+        "wConf": 0.1,
+        "K": 7,
+        "KValue": 7,
+        "meanDiff": 24.7,
+        "ci95": 14.5,
+        "reduce": 19,
+        "unchanged": 11,
+        "backfire": 0
+      },
+      {
+        "wConf": 0.1,
+        "K": 10,
+        "KValue": 10,
+        "meanDiff": 30.7,
+        "ci95": 14.7,
+        "reduce": 21,
+        "unchanged": 9,
+        "backfire": 0
+      },
+      {
+        "wConf": 0.1,
+        "K": 15,
+        "KValue": 15,
+        "meanDiff": 34.7,
+        "ci95": 15.3,
+        "reduce": 23,
+        "unchanged": 7,
+        "backfire": 0
+      },
+      {
+        "wConf": 0.1,
+        "K": "无上限",
+        "KValue": 999,
+        "meanDiff": 45.8,
+        "ci95": 16.9,
+        "reduce": 23,
+        "unchanged": 7,
+        "backfire": 0
+      },
+      {
+        "wConf": 0.2,
+        "K": 3,
+        "KValue": 3,
+        "meanDiff": 5.4,
+        "ci95": 4,
+        "reduce": 11,
+        "unchanged": 19,
+        "backfire": 0
+      },
+      {
+        "wConf": 0.2,
+        "K": 5,
+        "KValue": 5,
+        "meanDiff": 12.8,
+        "ci95": 7.7,
+        "reduce": 21,
+        "unchanged": 9,
+        "backfire": 0
+      },
+      {
+        "wConf": 0.2,
+        "K": 7,
+        "KValue": 7,
+        "meanDiff": 13.6,
+        "ci95": 14.1,
+        "reduce": 20,
+        "unchanged": 9,
+        "backfire": 1
+      },
+      {
+        "wConf": 0.2,
+        "K": 10,
+        "KValue": 10,
+        "meanDiff": 24.1,
+        "ci95": 10.3,
+        "reduce": 22,
+        "unchanged": 8,
+        "backfire": 0
+      },
+      {
+        "wConf": 0.2,
+        "K": 15,
+        "KValue": 15,
+        "meanDiff": 28.9,
+        "ci95": 11.6,
+        "reduce": 23,
+        "unchanged": 7,
+        "backfire": 0
+      },
+      {
+        "wConf": 0.2,
+        "K": "无上限",
+        "KValue": 999,
+        "meanDiff": 39.7,
+        "ci95": 14,
+        "reduce": 23,
+        "unchanged": 7,
+        "backfire": 0
+      },
+      {
+        "wConf": 0.3,
+        "K": 3,
+        "KValue": 3,
+        "meanDiff": 6.1,
+        "ci95": 4.3,
+        "reduce": 12,
+        "unchanged": 18,
+        "backfire": 0
+      },
+      {
+        "wConf": 0.3,
+        "K": 5,
+        "KValue": 5,
+        "meanDiff": 14.6,
+        "ci95": 7.2,
+        "reduce": 19,
+        "unchanged": 11,
+        "backfire": 0
+      },
+      {
+        "wConf": 0.3,
+        "K": 7,
+        "KValue": 7,
+        "meanDiff": 22.9,
+        "ci95": 11.6,
+        "reduce": 21,
+        "unchanged": 9,
+        "backfire": 0
+      },
+      {
+        "wConf": 0.3,
+        "K": 10,
+        "KValue": 10,
+        "meanDiff": 26.9,
+        "ci95": 14.1,
+        "reduce": 22,
+        "unchanged": 7,
+        "backfire": 1
+      },
+      {
+        "wConf": 0.3,
+        "K": 15,
+        "KValue": 15,
+        "meanDiff": 35.7,
+        "ci95": 15.7,
+        "reduce": 24,
+        "unchanged": 6,
+        "backfire": 0
+      },
+      {
+        "wConf": 0.3,
+        "K": "无上限",
+        "KValue": 999,
+        "meanDiff": 35.9,
+        "ci95": 10.4,
+        "reduce": 24,
+        "unchanged": 6,
+        "backfire": 0
+      },
+      {
+        "wConf": 0.4,
+        "K": 3,
+        "KValue": 3,
+        "meanDiff": 7.7,
+        "ci95": 5,
+        "reduce": 15,
+        "unchanged": 15,
+        "backfire": 0
+      },
+      {
+        "wConf": 0.4,
+        "K": 5,
+        "KValue": 5,
+        "meanDiff": 20.8,
+        "ci95": 10.1,
+        "reduce": 21,
+        "unchanged": 9,
+        "backfire": 0
+      },
+      {
+        "wConf": 0.4,
+        "K": 7,
+        "KValue": 7,
+        "meanDiff": 28.6,
+        "ci95": 12.7,
+        "reduce": 22,
+        "unchanged": 8,
+        "backfire": 0
+      },
+      {
+        "wConf": 0.4,
+        "K": 10,
+        "KValue": 10,
+        "meanDiff": 28.3,
+        "ci95": 11.5,
+        "reduce": 23,
+        "unchanged": 7,
+        "backfire": 0
+      },
+      {
+        "wConf": 0.4,
+        "K": 15,
+        "KValue": 15,
+        "meanDiff": 35.7,
+        "ci95": 17.2,
+        "reduce": 23,
+        "unchanged": 6,
+        "backfire": 1
+      },
+      {
+        "wConf": 0.4,
+        "K": "无上限",
+        "KValue": 999,
+        "meanDiff": 28.3,
+        "ci95": 10,
+        "reduce": 25,
+        "unchanged": 5,
+        "backfire": 0
+      }
+    ]
+  },
+  "shapleyNecessity": {
+    "plansEvaluated": 240,
+    "nonzeroGapPct": 32.5,
+    "gapGt5Pct": 15,
+    "meanAbsGap": 5.94,
+    "maxAbsGap": 293,
+    "meanAbsPhiMinusSolo": 2.08,
+    "nonTiedShapleyPlans": 113,
+    "soloArgmaxMismatchPct": 2.7,
+    "seqOrderArgmaxMismatchPct": 6.2,
+    "signFlipBetweenSoloAndShapleyCount": 4,
+    "totalTalkComponents": 720,
+    "phaseFlipExample": {
+      "spreadSeed": 20273262,
+      "plan": [
+        {
+          "hour": 1.7,
+          "id": 286
+        },
+        {
+          "hour": 2.5,
+          "id": 418
+        },
+        {
+          "hour": 5.7,
+          "id": 37
+        }
+      ],
+      "none": {
+        "reach": 104,
+        "shares": 21,
+        "peak": 7,
+        "everShared": 21
+      },
+      "only0": {
+        "reach": 89,
+        "shares": 21,
+        "peak": 8,
+        "everShared": 23
+      },
+      "only1": {
+        "reach": 69,
+        "shares": 17,
+        "peak": 6,
+        "everShared": 20
+      },
+      "both01": {
+        "reach": 347,
+        "shares": 80,
+        "peak": 20,
+        "everShared": 84
+      },
+      "sumSoloSave": 50,
+      "jointSave": -243
+    }
+  },
+  "crn": {
+    "nPairs": 100,
+    "meanB": 276.7,
+    "meanI": 242.8,
+    "varB": 21050.2,
+    "varI": 17016.7,
+    "correlation": 0.93,
+    "pairedVarDiff": 2963.6,
+    "unpairedVarDiff": 38067,
+    "ciWidthRatio": 0.28,
+    "ciNarrowerPct": 72.1
+  }
+}
